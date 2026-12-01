@@ -1,0 +1,196 @@
+"use client";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
+import {
+  Folder24Regular, Document24Regular, Image24Regular, DocumentPdf24Regular, FolderAdd24Regular,
+  ArrowUpload24Regular, ArrowDownload24Regular, Delete24Regular, Rename24Regular, ArrowUp24Regular,
+  Grid24Regular, TextBulletListLtr24Regular, LockClosed16Regular,
+} from "@fluentui/react-icons";
+import { loadAll, put, remove, make, uniq, isInside, MAX_BYTES, type FsNode } from "@/fs/fs";
+
+const iconOf = (n: FsNode) =>
+  n.kind === "folder" ? <Folder24Regular /> : n.mime?.startsWith("image/") ? <Image24Regular /> :
+  n.mime === "application/pdf" ? <DocumentPdf24Regular /> : <Document24Regular />;
+const fmt = (b = 0) => (b < 1024 ? `${b} B` : b < 1048576 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1048576).toFixed(1)} MB`);
+
+function Preview({ n }: { n: FsNode }) {
+  const [url, setUrl] = useState("");
+  const [text, setText] = useState("");
+  const isText = n.mime?.startsWith("text/") || /\.(txt|md|json)$/i.test(n.name);
+  useEffect(() => {
+    if (!n.blob) return;
+    if (isText) { n.blob.slice(0, 20000).text().then(setText); return; }
+    const u = URL.createObjectURL(n.blob);
+    setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [n, isText]);
+  if (isText) return <pre>{text}</pre>;
+  if (n.mime?.startsWith("image/")) return <img src={url} alt={n.name} />;
+  if (n.mime === "application/pdf") return <iframe src={url} title={n.name} />;
+  return <p className="empty">No preview available</p>;
+}
+
+export default function Explorer() {
+  const [all, setAll] = useState<FsNode[]>([]);
+  const [cwd, setCwd] = useState<string | null>(null);
+  const [sel, setSel] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [view, setView] = useState<"grid" | "list">("grid");
+  const [sort, setSort] = useState<"name" | "date" | "size">("name");
+  const [q, setQ] = useState("");
+  const [msg, setMsg] = useState("");
+  const fileIn = useRef<HTMLInputElement>(null);
+
+  const refresh = useCallback(async () => setAll(await loadAll()), []);
+  useEffect(() => { refresh(); }, [refresh]);
+
+  const byId = (id: string | null) => all.find((n) => n.id === id);
+  const here = byId(cwd);
+  const ro = !!here?.ro;
+  const s = byId(sel);
+  const path: FsNode[] = [];
+  for (let n = here; n; n = byId(n.parent)) path.unshift(n);
+
+  const items = useMemo(
+    () =>
+      all
+        .filter((n) => n.parent === cwd && n.name.toLowerCase().includes(q.toLowerCase()))
+        .sort((a, b) =>
+          (a.kind === b.kind ? 0 : a.kind === "folder" ? -1 : 1) ||
+          (sort === "name" ? a.name.localeCompare(b.name) : sort === "date" ? b.created - a.created : (b.size ?? 0) - (a.size ?? 0))),
+    [all, cwd, q, sort]
+  );
+
+  const run = async (f: () => Promise<void>) => {
+    try { setMsg(""); await f(); }
+    catch { setMsg("Couldn't save: browser storage may be full."); }
+    await refresh();
+  };
+  const go = (id: string | null) => { setCwd(id); setSel(null); setQ(""); };
+
+  const newFolder = () => run(async () => {
+    const n = make(cwd, uniq(all, cwd, "New folder"), "folder");
+    await put(n); setSel(n.id); setEditing(n.id);
+  });
+  const upload = (files: FileList | null) => run(async () => {
+    const list = [...(files ?? [])];
+    const ok = list.filter((f) => f.size <= MAX_BYTES);
+    let cur = all;
+    for (const f of ok) { const n = make(cwd, uniq(cur, cwd, f.name), "file", f); await put(n); cur = [...cur, n]; }
+    if (ok.length < list.length) setMsg(`Skipped ${list.length - ok.length} file(s) over 25 MB`);
+  });
+  const commitName = (n: FsNode, name: string) => {
+    setEditing(null);
+    const t = name.trim();
+    if (t && t !== n.name) run(() => put({ ...n, name: uniq(all, n.parent, t, n.id) }));
+  };
+  const del = () => {
+    if (!s || s.ro || !confirm(`Delete "${s.name}"?`)) return;
+    run(async () => { await remove(all, s.id); setSel(null); });
+  };
+  const download = (n: FsNode) => {
+    if (!n.blob) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(n.blob);
+    a.download = n.name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  const dropProps = (target: FsNode | null) => ({
+    onDragOver: (e: DragEvent) => e.preventDefault(),
+    onDrop: (e: DragEvent) => {
+      const n = byId(e.dataTransfer.getData("text/plain"));
+      if (!n) return; // external files are handled by the list's own drop
+      e.preventDefault(); e.stopPropagation();
+      if (n.ro || target?.ro || (target && isInside(all, n.id, target.id))) return;
+      const to = target?.id ?? null;
+      run(() => put({ ...n, parent: to, name: uniq(all, to, n.name, n.id) }));
+    },
+  });
+
+  return (
+    <div
+      className="ex"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if ((e.target as HTMLElement).tagName === "INPUT") return;
+        if (e.key === "Delete") del();
+        if (e.key === "F2" && s && !s.ro) setEditing(s.id);
+        if (e.key === "Enter" && s?.kind === "folder") go(s.id);
+      }}
+    >
+      <div className="ex-bar">
+        <button title="Up" disabled={!here} onClick={() => go(here?.parent ?? null)}><ArrowUp24Regular /></button>
+        <div className="ex-path">
+          <span {...dropProps(null)} onClick={() => go(null)}>This PC</span>
+          {path.map((n) => (
+            <Fragment key={n.id}>›<span {...dropProps(n)} onClick={() => go(n.id)}>{n.name}</span></Fragment>
+          ))}
+        </div>
+        <button title="New folder" disabled={ro} onClick={newFolder}><FolderAdd24Regular /></button>
+        <button title="Upload" disabled={ro} onClick={() => fileIn.current?.click()}><ArrowUpload24Regular /></button>
+        <button title="Rename (F2)" disabled={!s || s.ro} onClick={() => s && setEditing(s.id)}><Rename24Regular /></button>
+        <button title="Download" disabled={!s?.blob} onClick={() => s && download(s)}><ArrowDownload24Regular /></button>
+        <button title="Delete" disabled={!s || s.ro} onClick={del}><Delete24Regular /></button>
+        <button title="Toggle view" onClick={() => setView(view === "grid" ? "list" : "grid")}>
+          {view === "grid" ? <TextBulletListLtr24Regular /> : <Grid24Regular />}
+        </button>
+        <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
+          <option value="name">Name</option><option value="date">Date</option><option value="size">Size</option>
+        </select>
+        <input placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input ref={fileIn} type="file" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
+      </div>
+
+      <div className="ex-main">
+        <nav className="ex-side">
+          <button className={cwd === null ? "sel" : ""} {...dropProps(null)} onClick={() => go(null)}><Folder24Regular />This PC</button>
+          {all.filter((n) => n.parent === null && n.kind === "folder").map((n) => (
+            <button key={n.id} className={cwd === n.id ? "sel" : ""} {...dropProps(n)} onClick={() => go(n.id)}>
+              <Folder24Regular />{n.name}
+            </button>
+          ))}
+        </nav>
+
+        <div
+          className={`ex-list ${view}`}
+          onClick={(e) => e.target === e.currentTarget && setSel(null)}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => { if (e.dataTransfer.files.length && !ro) { e.preventDefault(); upload(e.dataTransfer.files); } }}
+        >
+          {items.map((n) => (
+            <div
+              key={n.id}
+              className={`ex-it${sel === n.id ? " sel" : ""}`}
+              draggable={!n.ro && editing !== n.id}
+              onDragStart={(e) => e.dataTransfer.setData("text/plain", n.id)}
+              onClick={() => { setSel(n.id); if (n.kind === "folder" && matchMedia("(pointer:coarse)").matches) go(n.id); }}
+              onDoubleClick={() => n.kind === "folder" && go(n.id)}
+              {...(n.kind === "folder" ? dropProps(n) : {})}
+            >
+              {iconOf(n)}
+              {editing === n.id ? (
+                <input
+                  autoFocus
+                  defaultValue={n.name}
+                  onFocus={(e) => e.target.select()}
+                  onBlur={(e) => commitName(n, e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") e.currentTarget.blur();
+                    if (e.key === "Escape") { e.currentTarget.value = n.name; e.currentTarget.blur(); }
+                  }}
+                />
+              ) : (
+                <span>{n.name}{n.ro && <LockClosed16Regular />}</span>
+              )}
+              {view === "list" && (<><em>{n.kind === "file" ? fmt(n.size) : ""}</em><em>{n.created ? new Date(n.created).toLocaleDateString() : ""}</em></>)}
+            </div>
+          ))}
+          {!items.length && <p className="empty">{q ? "No matches" : ro ? "This folder is read-only and empty" : "This folder is empty"}</p>}
+        </div>
+
+        {s?.kind === "file" && <div className="ex-prev"><Preview key={s.id} n={s} /></div>}
+      </div>
+      <div className="ex-st">{items.length} items{ro && " · read-only"}{msg && ` · ${msg}`}</div>
+    </div>
+  );
+}

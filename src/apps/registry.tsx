@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
-import { Settings24Regular, Note24Regular } from "@fluentui/react-icons";
+import { Settings24Regular, Note24Regular, Folder24Regular } from "@fluentui/react-icons";
+import Explorer from "./explorer/Explorer";
 import { usePrefs } from "@/lib/prefs";
 
 function Settings() {
@@ -23,7 +24,8 @@ function Notes() {
   return <textarea className="notes" value={text} onChange={(e) => setText(e.target.value)} placeholder="Start typing…" />;
 }
 
-export const APPS: Record<string, { title: string; icon: ReactNode; el: ReactNode }> = {
+export const APPS: Record<string, { title: string; icon: ReactNode; el: ReactNode; size?: [number, number] }> = {
+  explorer: { title: "File Explorer", icon: <Folder24Regular />, el: <Explorer />, size: [760, 480] },
   notes: { title: "Notes", icon: <Note24Regular />, el: <Notes /> },
   settings: { title: "Settings", icon: <Settings24Regular />, el: <Settings /> },
 };

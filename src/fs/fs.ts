@@ -1,0 +1,45 @@
+import { createStore, entries, set, del, type UseStore } from "idb-keyval";
+
+export type FsNode = {
+  id: string; parent: string | null; name: string; kind: "folder" | "file";
+  mime?: string; size?: number; blob?: Blob; ro?: boolean; created: number;
+};
+export const MAX_BYTES = 25 * 1024 * 1024; // visitor upload cap
+
+// Permanent, read-only content. Phase 4 replaces this with Supabase `nodes`.
+const PERMANENT: FsNode[] = ["Documents", "Pictures", "Videos"].map((n) => ({
+  id: `p:${n}`, parent: null, name: n, kind: "folder", ro: true, created: 0,
+}));
+
+let s: UseStore | undefined; // lazy: indexedDB doesn't exist during SSR
+const store = () => (s ??= createStore("desktop", "fs"));
+
+export async function loadAll(): Promise<FsNode[]> {
+  const local = (await entries<string, FsNode>(store())).map(([, v]) => v);
+  return [...PERMANENT, ...local];
+}
+export const put = (n: FsNode) => set(n.id, n, store());
+export const make = (parent: string | null, name: string, kind: FsNode["kind"], f?: File): FsNode => ({
+  id: crypto.randomUUID(), parent, name, kind, created: Date.now(),
+  ...(f && { mime: f.type, size: f.size, blob: f }),
+});
+export async function remove(all: FsNode[], id: string): Promise<void> {
+  for (const k of all.filter((n) => n.parent === id)) await remove(all, k.id);
+  await del(id, store());
+}
+// true if `folder` is `id` itself or sits inside it (blocks moving a folder into itself)
+export function isInside(all: FsNode[], id: string, folder: string | null): boolean {
+  let n = all.find((x) => x.id === folder);
+  while (n) { if (n.id === id) return true; n = all.find((x) => x.id === n!.parent); }
+  return false;
+}
+// "a.txt" -> "a (2).txt" when the name is taken in that folder
+export function uniq(all: FsNode[], parent: string | null, name: string, self?: string) {
+  const taken = new Set(all.filter((n) => n.parent === parent && n.id !== self).map((n) => n.name));
+  if (!taken.has(name)) return name;
+  const dot = name.lastIndexOf(".");
+  const [b, e] = dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ""];
+  let i = 2;
+  while (taken.has(`${b} (${i})${e}`)) i++;
+  return `${b} (${i})${e}`;
+}
