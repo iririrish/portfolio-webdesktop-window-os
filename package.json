@@ -4,6 +4,7 @@
   "scripts": { "dev": "next dev", "build": "next build", "start": "next start" },
   "dependencies": {
     "@fluentui/react-icons": "^2.0.0",
+    "idb-keyval": "^6.2.1",
     "next": "^15.5.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { APPS } from "@/apps/registry";
 
 export const TASKBAR_H = 48;
 export type Geo = { x: number; y: number; w: number; h: number };
@@ -30,7 +31,8 @@ export const useWM = create<WM>((set) => ({
   open: (app) =>
     set((s) => {
       const n = s.wins.length % 8;
-      const win: Win = { id: `${app}-${Date.now()}`, app, x: 80 + n * 28, y: 30 + n * 28, w: 560, h: 380, min: false, z: s.top + 1 };
+      const [w, h] = APPS[app]?.size ?? [560, 380];
+      const win: Win = { id: `${app}-${Date.now()}`, app, x: 80 + n * 28, y: 30 + n * 28, w, h, min: false, z: s.top + 1 };
       return { top: s.top + 1, wins: [...s.wins, win] };
     }),
   focus: (id) => set((s) => ({ top: s.top + 1, ...upd(id, (w) => ({ ...w, min: false, z: s.top + 1 }))(s) })),
