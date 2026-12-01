@@ -1,10 +1,16 @@
 import { createStore, entries, set, del, type UseStore } from "idb-keyval";
+import { sb } from "@/lib/supabase";
+import { useSite } from "@/lib/site";
+import { loadRemote, putRemote, removeRemote } from "./remote";
 
 export type FsNode = {
   id: string; parent: string | null; name: string; kind: "folder" | "file";
   mime?: string; size?: number; blob?: Blob; ro?: boolean; created: number;
+  url?: string; path?: string; draft?: boolean; // set for Supabase-backed nodes
 };
-export const MAX_BYTES = 25 * 1024 * 1024; // visitor upload cap
+// Admin mode writes to Supabase (permanent); public mode writes to this browser only.
+const admin = () => useSite.getState().mode === "admin";
+export const maxBytes = () => (admin() ? 10 : 25) * 1024 * 1024;
 
 // Permanent, read-only content. Phase 4 replaces this with Supabase `nodes`.
 const PERMANENT: FsNode[] = ["Documents", "Pictures", "Videos"].map((n) => ({
@@ -15,15 +21,17 @@ let s: UseStore | undefined; // lazy: indexedDB doesn't exist during SSR
 const store = () => (s ??= createStore("desktop", "fs"));
 
 export async function loadAll(): Promise<FsNode[]> {
+  if (admin()) return loadRemote(true);
   const local = (await entries<string, FsNode>(store())).map(([, v]) => v);
-  return [...PERMANENT, ...local];
+  return [...(sb() ? await loadRemote(false) : PERMANENT), ...local];
 }
-export const put = (n: FsNode) => set(n.id, n, store());
+export const put = (n: FsNode) => (admin() ? putRemote(n) : set(n.id, n, store()));
 export const make = (parent: string | null, name: string, kind: FsNode["kind"], f?: File): FsNode => ({
   id: crypto.randomUUID(), parent, name, kind, created: Date.now(),
   ...(f && { mime: f.type, size: f.size, blob: f }),
 });
 export async function remove(all: FsNode[], id: string): Promise<void> {
+  if (admin()) return removeRemote(all, id);
   for (const k of all.filter((n) => n.parent === id)) await remove(all, k.id);
   await del(id, store());
 }

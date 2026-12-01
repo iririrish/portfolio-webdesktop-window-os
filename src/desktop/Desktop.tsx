@@ -3,10 +3,10 @@ import { useEffect, useState } from "react";
 import { Wifi124Regular, Speaker224Regular, Battery1024Regular } from "@fluentui/react-icons";
 import { useWM } from "@/wm/store";
 import { usePrefs } from "@/lib/prefs";
+import { useSite } from "@/lib/site";
+import type { Config } from "@/lib/config";
 import { APPS } from "@/apps/registry";
 import Window from "./Window";
-
-const ids = Object.keys(APPS);
 
 function Clock() {
   const [now, setNow] = useState<Date | null>(null);
@@ -24,15 +24,18 @@ function Clock() {
   );
 }
 
-export default function Desktop() {
+export default function Desktop({ mode, config }: { mode: "public" | "admin"; config: Config }) {
   const { wins, open, minimize, focus, snap, restore } = useWM();
   const { theme, setTheme } = usePrefs();
+  const live = useSite((s) => s.config);
+  const ids = Object.keys(APPS).filter((id) => mode === "admin" || !APPS[id].adminOnly);
   const [start, setStart] = useState(false);
   const [q, setQ] = useState("");
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const active = wins.filter((w) => !w.min).sort((a, b) => a.z - b.z).at(-1);
 
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
+  useEffect(() => useSite.getState().init(mode, config), [mode, config]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -63,6 +66,7 @@ export default function Desktop() {
   return (
     <div
       className="desk"
+      style={{ backgroundImage: `url("${encodeURI((live ?? config).wallpaper)}")` }}
       onContextMenu={(e) => {
         if ((e.target as HTMLElement).closest(".win,.taskbar,.start")) return;
         e.preventDefault();

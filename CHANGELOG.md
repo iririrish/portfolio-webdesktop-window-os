@@ -1,0 +1,46 @@
+# Changelog
+
+All notable changes to this project. Dates are 2026-12-01 (the scaffold was written in one session).
+
+## [Unreleased]
+- Planned: Phase 5 (widgets, social apps, admin settings), Phase 6 (video app, viewers), Phase 7 (tests, polish).
+
+## [0.4.0] Phase 4: Supabase, admin and publishing
+### Added
+- Supabase schema and security policies (`supabase/migrations/0001_init.sql`): `admins`, `desktop_config`, `nodes`, public storage bucket `assets`.
+- GitHub sign-in at `/admin`, with a server-side admin check and a session-refresh middleware.
+- Admin mode in File Explorer: permanent files and folders stored in Supabase; 10 MB upload cap.
+- Admin Console app: choose wallpaper (draft), **Publish** (one database transaction).
+- Public desktop reads the published wallpaper (cached for 60 seconds) and published files.
+### Security
+- Admin identity comes from `auth.identities` (set by Supabase at GitHub login), not `user_metadata`, which users can edit.
+- `publish()` is callable only by signed-in users and re-checks `is_admin()` inside.
+### Known limits
+- Only new files, folders and the wallpaper are drafts. Renames, moves and deletes apply immediately.
+- No image compression for admin uploads yet.
+- Draft file URLs are unguessable, but anyone who gets one can open it (public bucket).
+
+## [0.3.0] Phase 3: Apps
+### Added
+- Paint (pen, eraser, line, rectangle, ellipse, color, size, clear, export PNG, save to This PC).
+- Camera (permission prompt, photo preview, download, save to This PC).
+- Browser (address bar, own back/forward history, Google search in a new tab, “Open in new tab”; http/https only).
+- Media Player (local audio and video with the browser’s controls).
+### Known limits
+- No undo in Paint. Many sites refuse to load inside the Browser frame.
+- No separate PDF or image viewer, no 3D viewer, no Markdown in Notes (planned).
+
+## [0.2.0] Phase 2: File Explorer
+### Added
+- File Explorer with grid and list views, sidebar, path bar, search, sort, new folder, upload (button or drag), inline rename, delete, drag-to-move, download, previews.
+- Visitor storage in IndexedDB (25 MB per file); name clashes become `name (2)`.
+- Read-only permanent folders (Documents, Pictures, Videos).
+
+## [0.1.0] Phase 1: Desktop foundation
+### Added
+- Next.js project, wallpaper, centered taskbar, Start menu with search, tray with clock.
+- Window manager (drag, resize, minimize, maximize, restore, close, focus order, edge snap, keyboard snap).
+- Desktop icons, right-click menu, light and dark theme saved in the browser, mobile full-screen windows.
+- Notes and Settings apps.
+### Known limits
+- No snap-layout popup, no icon dragging, no notifications.

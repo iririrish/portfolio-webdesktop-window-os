@@ -5,7 +5,7 @@ import {
   ArrowUpload24Regular, ArrowDownload24Regular, Delete24Regular, Rename24Regular, ArrowUp24Regular,
   Grid24Regular, TextBulletListLtr24Regular, LockClosed16Regular,
 } from "@fluentui/react-icons";
-import { loadAll, put, remove, make, uniq, isInside, MAX_BYTES, type FsNode } from "@/fs/fs";
+import { loadAll, put, remove, make, uniq, isInside, maxBytes, downloadBlob, type FsNode } from "@/fs/fs";
 
 const iconOf = (n: FsNode) =>
   n.kind === "folder" ? <Folder24Regular /> : n.mime?.startsWith("image/") ? <Image24Regular /> :
@@ -17,8 +17,10 @@ function Preview({ n }: { n: FsNode }) {
   const [text, setText] = useState("");
   const isText = n.mime?.startsWith("text/") || /\.(txt|md|json)$/i.test(n.name);
   useEffect(() => {
+    if (!n.blob && !n.url) return;
+    if (isText) { (n.blob ? n.blob.text() : fetch(n.url!).then((r) => r.text())).then((t) => setText(t.slice(0, 20000))); return; }
+    if (n.url) { setUrl(n.url); return; }
     if (!n.blob) return;
-    if (isText) { n.blob.slice(0, 20000).text().then(setText); return; }
     const u = URL.createObjectURL(n.blob);
     setUrl(u);
     return () => URL.revokeObjectURL(u);
@@ -73,10 +75,10 @@ export default function Explorer() {
   });
   const upload = (files: FileList | null) => run(async () => {
     const list = [...(files ?? [])];
-    const ok = list.filter((f) => f.size <= MAX_BYTES);
+    const ok = list.filter((f) => f.size <= maxBytes());
     let cur = all;
     for (const f of ok) { const n = make(cwd, uniq(cur, cwd, f.name), "file", f); await put(n); cur = [...cur, n]; }
-    if (ok.length < list.length) setMsg(`Skipped ${list.length - ok.length} file(s) over 25 MB`);
+    if (ok.length < list.length) setMsg(`Skipped ${list.length - ok.length} file(s) over ${maxBytes() / 1048576} MB`);
   });
   const commitName = (n: FsNode, name: string) => {
     setEditing(null);
@@ -87,13 +89,9 @@ export default function Explorer() {
     if (!s || s.ro || !confirm(`Delete "${s.name}"?`)) return;
     run(async () => { await remove(all, s.id); setSel(null); });
   };
-  const download = (n: FsNode) => {
-    if (!n.blob) return;
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(n.blob);
-    a.download = n.name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  const download = async (n: FsNode) => {
+    const b = n.blob ?? (n.url ? await (await fetch(n.url)).blob() : null);
+    if (b) downloadBlob(b, n.name);
   };
   const dropProps = (target: FsNode | null) => ({
     onDragOver: (e: DragEvent) => e.preventDefault(),
@@ -129,7 +127,7 @@ export default function Explorer() {
         <button title="New folder" disabled={ro} onClick={newFolder}><FolderAdd24Regular /></button>
         <button title="Upload" disabled={ro} onClick={() => fileIn.current?.click()}><ArrowUpload24Regular /></button>
         <button title="Rename (F2)" disabled={!s || s.ro} onClick={() => s && setEditing(s.id)}><Rename24Regular /></button>
-        <button title="Download" disabled={!s?.blob} onClick={() => s && download(s)}><ArrowDownload24Regular /></button>
+        <button title="Download" disabled={!s?.blob && !s?.url} onClick={() => s && download(s)}><ArrowDownload24Regular /></button>
         <button title="Delete" disabled={!s || s.ro} onClick={del}><Delete24Regular /></button>
         <button title="Toggle view" onClick={() => setView(view === "grid" ? "list" : "grid")}>
           {view === "grid" ? <TextBulletListLtr24Regular /> : <Grid24Regular />}
@@ -180,7 +178,7 @@ export default function Explorer() {
                   }}
                 />
               ) : (
-                <span>{n.name}{n.ro && <LockClosed16Regular />}</span>
+                <span>{n.name}{n.draft && " (draft)"}{n.ro && <LockClosed16Regular />}</span>
               )}
               {view === "list" && (<><em>{n.kind === "file" ? fmt(n.size) : ""}</em><em>{n.created ? new Date(n.created).toLocaleDateString() : ""}</em></>)}
             </div>
