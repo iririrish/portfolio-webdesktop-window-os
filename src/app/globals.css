@@ -1,0 +1,44 @@
+:root{--accent:#2F6FD0;--accent-s:#DCEBFA;--base:#F3F3F3;--task:rgba(243,247,252,.72);--win:#fff;--text:#1a1a1a;--text2:#5c6370;--line:#e0e4ea}
+[data-theme=dark]{--accent:#6CA6F0;--accent-s:#1B2F4D;--base:#202020;--task:rgba(32,36,44,.72);--win:#2b2b2b;--text:#fff;--text2:#c5cad3;--line:#3a3f48}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font:14px "Segoe UI Variable","Segoe UI",system-ui,sans-serif;color:var(--text);user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:default}
+svg{flex:none}
+.desk{position:fixed;inset:0;background:#1e4fa6 url(/wallpapers/sky.jpg) center/cover}
+.icons{position:absolute;inset:0 0 48px 0;display:flex;flex-flow:column wrap;align-content:flex-start;gap:4px;padding:8px}
+.ico{width:84px;padding:8px 4px;border-radius:6px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;text-shadow:0 1px 3px #0008}
+.ico svg{width:40px;height:40px}
+.ico:hover,.ico:focus-visible{background:#fff3;outline:0}
+.wins{position:absolute;inset:0 0 48px 0;z-index:1;pointer-events:none}
+.win{pointer-events:auto}
+.win-in{height:100%;display:flex;flex-direction:column;background:var(--win);border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:0 4px 16px #0002;animation:pop .15s ease-out}
+.win.active .win-in{box-shadow:0 8px 32px #0004}
+.tb{display:flex;align-items:center;height:32px;padding-left:10px;background:var(--base)}
+.tb-t{flex:1;display:flex;gap:8px;align-items:center}
+.tb button{width:46px;height:32px;display:grid;place-items:center}
+.tb button:hover{background:#8883}
+.tb .x:hover{background:#c42b1c;color:#fff}
+.tb svg{width:16px;height:16px}
+.body{flex:1;overflow:auto;user-select:text}
+.pad{padding:16px}.pad label{display:block;margin:8px 0}
+.notes{width:100%;height:100%;border:0;resize:none;padding:12px;background:transparent;color:inherit;font:inherit;outline:0}
+.shade{position:absolute;inset:0 0 48px 0;z-index:40}
+.taskbar{position:absolute;left:0;right:0;bottom:0;height:48px;z-index:50;display:flex;justify-content:center;align-items:center;background:var(--task);backdrop-filter:blur(24px) saturate(1.5);border-top:1px solid var(--line)}
+.tb-c{display:flex;gap:4px}
+.tbtn{position:relative;width:44px;height:40px;border-radius:6px;display:grid;place-items:center}
+.tbtn:hover{background:#8882}.tbtn.on{background:#8883}
+.tbtn.run::after{content:"";position:absolute;bottom:2px;width:6px;height:3px;border-radius:2px;background:var(--text2)}
+.tbtn.on::after{width:14px;background:var(--accent)}
+.logo{display:grid;grid:repeat(2,9px)/repeat(2,9px);gap:2px}.logo i{background:var(--accent)}
+.tray{position:absolute;right:8px;display:flex;align-items:center;gap:10px;font-size:12px;text-align:right}
+.tray svg{width:16px;height:16px}.clock{line-height:1.2}
+.start{position:absolute;bottom:56px;left:50%;translate:-50% 0;width:min(520px,calc(100% - 16px));height:min(480px,calc(100% - 72px));z-index:60;background:var(--task);backdrop-filter:blur(30px) saturate(1.5);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:16px;box-shadow:0 8px 32px #0004;animation:pop .15s}
+.start input{height:36px;border-radius:18px;border:1px solid var(--line);background:var(--win);color:inherit;padding:0 14px;font:inherit;outline:0;user-select:text}
+.start input:focus{border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,88px);gap:8px}
+.grid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:6px}
+.grid button:hover{background:var(--accent-s)}.grid svg{width:32px;height:32px}
+.ctx{position:absolute;z-index:60;width:200px;padding:4px;background:var(--win);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0004;animation:pop .1s}
+.ctx button{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:4px}.ctx button:hover{background:var(--accent-s)}
+@keyframes pop{from{opacity:0;transform:scale(.97)}}
+@media(max-width:767px){.win{transform:none!important;top:0;left:0;width:100%!important;height:100%!important}.tray svg{display:none}.ico{width:72px}}
