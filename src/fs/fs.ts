@@ -43,3 +43,17 @@ export function uniq(all: FsNode[], parent: string | null, name: string, self?: 
   while (taken.has(`${b} (${i})${e}`)) i++;
   return `${b} (${i})${e}`;
 }
+
+// Save a visitor-made file (drawing, photo) into the local root, "This PC"
+export async function saveFile(name: string, blob: Blob) {
+  const all = await loadAll();
+  const f = new File([blob], uniq(all, null, name), { type: blob.type });
+  await put(make(null, f.name, "file", f));
+}
+export function downloadBlob(blob: Blob, name: string) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
