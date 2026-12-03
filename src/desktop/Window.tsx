@@ -26,7 +26,8 @@ export default function Window({ w, active }: { w: Win; active: boolean }) {
       onMouseDown={() => focus(w.id)}
       onDragStart={() => focus(w.id)}
       onDragStop={(e, d) => {
-        const p = ("changedTouches" in e ? e.changedTouches[0] : e) as { clientX: number; clientY: number };
+        const ev = e as unknown as MouseEvent | TouchEvent; 
+        const p = "changedTouches" in ev ? ev.changedTouches[0] : ev;
         if (p.clientY < EDGE) snap(w.id, "max");
         else if (p.clientX < EDGE) snap(w.id, "left");
         else if (p.clientX > innerWidth - EDGE) snap(w.id, "right");
