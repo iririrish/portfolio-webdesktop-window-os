@@ -8,6 +8,8 @@ import Browser from "./browser/Browser";
 import Media from "./media/Media";
 import AdminConsole from "./admin/AdminConsole";
 import Resume from "./resume/Resume";
+import Video from "./video/Video";
+import { VIDEOS } from "@/lib/videos";
 import { LINKS } from "@/lib/links";
 import { usePrefs } from "@/lib/prefs";
 
@@ -54,4 +56,11 @@ export const APPS: Record<string, App> = {
   admin: { color: "#80ed99", title: "Admin Console", icon: <Shield24Regular />, el: <AdminConsole />, size: [520, 400], adminOnly: true },
   notes: { color: "#ffe066", title: "Notes", icon: <Note24Regular />, el: <Notes /> },
   settings: { color: "#adb5bd", title: "Settings", icon: <Settings24Regular />, el: <Settings /> },
+  ...Object.fromEntries(VIDEOS.map((v): [string, App] => [`video-${v.id}`, {
+    title: v.title,
+    // eslint-disable-next-line @next/next/no-img-element
+    icon: <img className="thumb" src={`https://img.youtube.com/vi/${v.id}/mqdefault.jpg`} alt="" draggable={false} />,
+    el: <Video id={v.id} title={v.title} />,
+    size: [720, 470],
+  }])),
 };
