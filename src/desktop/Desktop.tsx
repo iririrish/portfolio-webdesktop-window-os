@@ -118,7 +118,7 @@ export default function Desktop({ mode, config }: { mode: "public" | "admin"; co
           <button className={`tbtn${start ? " on" : ""}`} aria-label="Start" onClick={() => { setStart(!start); setMenu(null); setQ(""); }}>
             <span className="logo"><i /><i /><i /><i /></span>
           </button>
-          {ids.map((id) => (
+          {ids.filter((id) => !APPS[id].noTaskbar || wins.some((w) => w.app === id)).map((id) => (
             <button
               key={id}
               title={APPS[id].title}

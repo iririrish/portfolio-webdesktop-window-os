@@ -59,3 +59,8 @@ begin
 end $$;
 revoke all on function public.publish() from public, anon;
 grant execute on function public.publish() to authenticated;
+
+-- Table permissions for the API roles. Row Level Security above still decides which rows each may touch.
+grant usage on schema public to anon, authenticated;
+grant select on public.nodes, public.desktop_config to anon;
+grant select, insert, update, delete on public.nodes, public.desktop_config to authenticated;
