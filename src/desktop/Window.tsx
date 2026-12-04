@@ -2,13 +2,13 @@
 import { Rnd } from "react-rnd";
 import { Subtract16Regular, Maximize16Regular, SquareMultiple16Regular, Dismiss16Regular } from "@fluentui/react-icons";
 import { useWM, type Win } from "@/wm/store";
-import { APPS } from "@/apps/registry";
+import { useApp } from "./useApp";
 
 const EDGE = 6;
 
 export default function Window({ w, active }: { w: Win; active: boolean }) {
   const { focus, minimize, close, move, snap, restore } = useWM();
-  const app = APPS[w.app];
+  const app = useApp()(w.app);
   const arranged = !!w.prev;
   const toggle = () => (arranged ? restore(w.id) : snap(w.id, "max"));
 
