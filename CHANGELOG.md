@@ -3,6 +3,8 @@
 All notable changes to this project. Dates are 2026-12-01 (the scaffold was written in one session).
 
 ## [Unreleased]
+- Changed: dark, square, compact desktop style (dark by default); taskbar shows open windows with labels and a search button.
+- Added: draggable desktop icons (remembered per browser, double-click to open); Explorer back/forward and details view.
 - Added: Resume app with PDF viewer (pdfjs-dist, Apache-2.0); social link shortcuts.
 - Fixed: database grants for the API roles; setup guide branch and redirect instructions.
 - Planned: Phase 5 (widgets, social apps, admin settings), Phase 6 (video app, viewers), Phase 7 (tests, polish).

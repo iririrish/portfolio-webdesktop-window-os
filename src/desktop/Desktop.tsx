@@ -1,12 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Wifi124Regular, Speaker224Regular, Battery1024Regular } from "@fluentui/react-icons";
+import dynamic from "next/dynamic";
+import { Wifi124Regular, Speaker224Regular, Battery1024Regular, Search24Regular } from "@fluentui/react-icons";
 import { useWM } from "@/wm/store";
 import { usePrefs } from "@/lib/prefs";
 import { useSite } from "@/lib/site";
 import type { Config } from "@/lib/config";
 import { APPS } from "@/apps/registry";
 import Window from "./Window";
+
+const Icons = dynamic(() => import("./Icons"), { ssr: false }); // reads saved positions from the browser
 
 function Clock() {
   const [now, setNow] = useState<Date | null>(null);
@@ -18,7 +21,7 @@ function Clock() {
   if (!now) return null;
   return (
     <div className="clock">
-      <div>{now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</div>
+      <div>{now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}</div>
       <div>{now.toLocaleDateString()}</div>
     </div>
   );
@@ -55,12 +58,6 @@ export default function Desktop({ mode, config }: { mode: "public" | "admin"; co
 
   const closeAll = () => { setStart(false); setMenu(null); };
   const launch = (id: string) => { open(id); closeAll(); };
-  const fromTaskbar = (id: string) => {
-    const mine = wins.filter((w) => w.app === id).sort((a, b) => b.z - a.z);
-    if (!mine.length) return open(id);
-    if (active?.id === mine[0].id) minimize(mine[0].id);
-    else focus(mine[0].id);
-  };
   const shown = ids.filter((id) => APPS[id].title.toLowerCase().includes(q.toLowerCase()));
 
   return (
@@ -74,17 +71,7 @@ export default function Desktop({ mode, config }: { mode: "public" | "admin"; co
         setMenu({ x: e.clientX, y: e.clientY });
       }}
     >
-      <div className="icons">
-        {ids.map((id) => (
-          <button
-            key={id}
-            className="ico"
-            onClick={(e) => { if (e.detail !== 1 || matchMedia("(pointer:coarse)").matches) open(id); }}
-          >
-            {APPS[id].icon}<span>{APPS[id].title}</span>
-          </button>
-        ))}
-      </div>
+      <Icons ids={ids} />
 
       <div className="wins">
         {wins.map((w) => <Window key={w.id} w={w} active={w.id === active?.id} />)}
@@ -114,18 +101,19 @@ export default function Desktop({ mode, config }: { mode: "public" | "admin"; co
       )}
 
       <div className="taskbar">
+        <button className={`tbtn${start ? " on" : ""}`} aria-label="Start" onClick={() => { setStart(!start); setMenu(null); setQ(""); }}>
+          <span className="logo"><i /><i /><i /><i /></span>
+        </button>
+        <button className="tbtn" aria-label="Search" onClick={() => { setStart(true); setMenu(null); setQ(""); }}><Search24Regular /></button>
         <div className="tb-c">
-          <button className={`tbtn${start ? " on" : ""}`} aria-label="Start" onClick={() => { setStart(!start); setMenu(null); setQ(""); }}>
-            <span className="logo"><i /><i /><i /><i /></span>
-          </button>
-          {ids.filter((id) => !APPS[id].noTaskbar || wins.some((w) => w.app === id)).map((id) => (
+          {wins.map((w) => (
             <button
-              key={id}
-              title={APPS[id].title}
-              className={`tbtn${wins.some((w) => w.app === id) ? " run" : ""}${active?.app === id ? " on" : ""}`}
-              onClick={() => fromTaskbar(id)}
+              key={w.id}
+              title={APPS[w.app].title}
+              className={`task${active?.id === w.id ? " on" : ""}`}
+              onClick={() => (active?.id === w.id ? minimize(w.id) : focus(w.id))}
             >
-              {APPS[id].icon}
+              {APPS[w.app].icon}<span>{APPS[w.app].title}</span>
             </button>
           ))}
         </div>

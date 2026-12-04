@@ -31,27 +31,27 @@ function Notes() {
   return <textarea className="notes" value={text} onChange={(e) => setText(e.target.value)} placeholder="Start typing…" />;
 }
 
-type App = { title: string; icon: ReactNode; el: ReactNode; size?: [number, number]; adminOnly?: boolean; href?: string; noTaskbar?: boolean };
+type App = { title: string; icon: ReactNode; el: ReactNode; size?: [number, number]; adminOnly?: boolean; href?: string; color?: string };
 
 // A link opens in a new tab. Until its address is set, it opens a placeholder window.
-const social = (title: string, icon: ReactNode, url: string, noTaskbar = true): App => ({
-  title, icon, noTaskbar, size: [360, 200],
+const social = (title: string, icon: ReactNode, url: string, color: string): App => ({
+  title, icon, color, size: [360, 200],
   href: url.startsWith("https://") ? url : undefined,
   el: <div className="pad"><h3>{title}</h3><p>This link hasn’t been added yet.</p></div>,
 });
 
 export const APPS: Record<string, App> = {
-  resume: { title: "Resume", icon: <PersonBoard24Regular />, el: <Resume />, size: [720, 640] },
-  linkedin: social("LinkedIn", <PeopleCommunity24Regular />, LINKS.linkedin, false),
-  github: social("GitHub", <Code24Regular />, LINKS.github),
-  youtube: social("YouTube", <Video24Regular />, LINKS.youtube),
-  facebook: social("Facebook", <People24Regular />, LINKS.facebook),
-  explorer: { title: "File Explorer", icon: <Folder24Regular />, el: <Explorer />, size: [760, 480] },
-  browser: { title: "Browser", icon: <Globe24Regular />, el: <Browser />, size: [860, 560] },
-  paint: { title: "Paint", icon: <PaintBrush24Regular />, el: <Paint />, size: [840, 600] },
-  camera: { title: "Camera", icon: <Camera24Regular />, el: <Camera />, size: [520, 480] },
-  media: { title: "Media Player", icon: <Play24Regular />, el: <Media />, size: [560, 420] },
-  admin: { title: "Admin Console", icon: <Shield24Regular />, el: <AdminConsole />, size: [520, 400], adminOnly: true },
-  notes: { title: "Notes", icon: <Note24Regular />, el: <Notes /> },
-  settings: { title: "Settings", icon: <Settings24Regular />, el: <Settings /> },
+  resume: { color: "#ffd166", title: "Resume", icon: <PersonBoard24Regular />, el: <Resume />, size: [720, 640] },
+  linkedin: social("LinkedIn", <PeopleCommunity24Regular />, LINKS.linkedin, "#5aa9f5"),
+  github: social("GitHub", <Code24Regular />, LINKS.github, "#e6e6e6"),
+  youtube: social("YouTube", <Video24Regular />, LINKS.youtube, "#ff6b6b"),
+  facebook: social("Facebook", <People24Regular />, LINKS.facebook, "#7c9cff"),
+  explorer: { color: "#f5c542", title: "File Explorer", icon: <Folder24Regular />, el: <Explorer />, size: [760, 480] },
+  browser: { color: "#4cc9f0", title: "Browser", icon: <Globe24Regular />, el: <Browser />, size: [860, 560] },
+  paint: { color: "#f78c6b", title: "Paint", icon: <PaintBrush24Regular />, el: <Paint />, size: [840, 600] },
+  camera: { color: "#c9d1d9", title: "Camera", icon: <Camera24Regular />, el: <Camera />, size: [520, 480] },
+  media: { color: "#ff9f1c", title: "Media Player", icon: <Play24Regular />, el: <Media />, size: [560, 420] },
+  admin: { color: "#80ed99", title: "Admin Console", icon: <Shield24Regular />, el: <AdminConsole />, size: [520, 400], adminOnly: true },
+  notes: { color: "#ffe066", title: "Notes", icon: <Note24Regular />, el: <Notes /> },
+  settings: { color: "#adb5bd", title: "Settings", icon: <Settings24Regular />, el: <Settings /> },
 };

@@ -2,15 +2,18 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import {
   Folder24Regular, Document24Regular, Image24Regular, DocumentPdf24Regular, FolderAdd24Regular,
-  ArrowUpload24Regular, ArrowDownload24Regular, Delete24Regular, Rename24Regular, ArrowUp24Regular,
+  ArrowUpload24Regular, ArrowDownload24Regular, Delete24Regular, Rename24Regular, ArrowUp24Regular, ArrowLeft24Regular, ArrowRight24Regular, Folder24Filled,
   Grid24Regular, TextBulletListLtr24Regular, LockClosed16Regular,
 } from "@fluentui/react-icons";
 import { loadAll, put, remove, make, uniq, isInside, maxBytes, downloadBlob, type FsNode } from "@/fs/fs";
 
 const iconOf = (n: FsNode) =>
-  n.kind === "folder" ? <Folder24Regular /> : n.mime?.startsWith("image/") ? <Image24Regular /> :
+  n.kind === "folder" ? <Folder24Filled className="folder" /> : n.mime?.startsWith("image/") ? <Image24Regular /> :
   n.mime === "application/pdf" ? <DocumentPdf24Regular /> : <Document24Regular />;
 const fmt = (b = 0) => (b < 1024 ? `${b} B` : b < 1048576 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1048576).toFixed(1)} MB`);
+
+const typeOf = (n: FsNode) =>
+  n.kind === "folder" ? "File folder" : n.name.includes(".") ? `${n.name.split(".").pop()!.toUpperCase()} file` : "File";
 
 function Preview({ n }: { n: FsNode }) {
   const [url, setUrl] = useState("");
@@ -33,10 +36,11 @@ function Preview({ n }: { n: FsNode }) {
 
 export default function Explorer() {
   const [all, setAll] = useState<FsNode[]>([]);
-  const [cwd, setCwd] = useState<string | null>(null);
+  const [hist, setHist] = useState<{ stack: (string | null)[]; at: number }>({ stack: [null], at: 0 });
+  const cwd = hist.stack[hist.at];
   const [sel, setSel] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
-  const [view, setView] = useState<"grid" | "list">("grid");
+  const [view, setView] = useState<"grid" | "list">("list");
   const [sort, setSort] = useState<"name" | "date" | "size">("name");
   const [q, setQ] = useState("");
   const [msg, setMsg] = useState("");
@@ -67,7 +71,12 @@ export default function Explorer() {
     catch { setMsg("Couldn't save: browser storage may be full."); }
     await refresh();
   };
-  const go = (id: string | null) => { setCwd(id); setSel(null); setQ(""); };
+  const reset = () => { setSel(null); setQ(""); };
+  const go = (id: string | null) => {
+    if (id !== cwd) setHist({ stack: [...hist.stack.slice(0, hist.at + 1), id], at: hist.at + 1 });
+    reset();
+  };
+  const step = (d: number) => { setHist({ ...hist, at: hist.at + d }); reset(); };
 
   const newFolder = () => run(async () => {
     const n = make(cwd, uniq(all, cwd, "New folder"), "folder");
@@ -117,6 +126,8 @@ export default function Explorer() {
       }}
     >
       <div className="ex-bar">
+        <button title="Back" disabled={hist.at === 0} onClick={() => step(-1)}><ArrowLeft24Regular /></button>
+        <button title="Forward" disabled={hist.at === hist.stack.length - 1} onClick={() => step(1)}><ArrowRight24Regular /></button>
         <button title="Up" disabled={!here} onClick={() => go(here?.parent ?? null)}><ArrowUp24Regular /></button>
         <div className="ex-path">
           <span {...dropProps(null)} onClick={() => go(null)}>This PC</span>
@@ -155,6 +166,14 @@ export default function Explorer() {
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => { if (e.dataTransfer.files.length && !ro) { e.preventDefault(); upload(e.dataTransfer.files); } }}
         >
+          {view === "list" && (
+            <div className="ex-head">
+              <button onClick={() => setSort("name")}>Name{sort === "name" && " ▴"}</button>
+              <button onClick={() => setSort("date")}>Date added{sort === "date" && " ▾"}</button>
+              <span>Type</span>
+              <button onClick={() => setSort("size")}>Size{sort === "size" && " ▾"}</button>
+            </div>
+          )}
           {items.map((n) => (
             <div
               key={n.id}
@@ -180,7 +199,11 @@ export default function Explorer() {
               ) : (
                 <span>{n.name}{n.draft && " (draft)"}{n.ro && <LockClosed16Regular />}</span>
               )}
-              {view === "list" && (<><em>{n.kind === "file" ? fmt(n.size) : ""}</em><em>{n.created ? new Date(n.created).toLocaleDateString() : ""}</em></>)}
+              {view === "list" && (<>
+                <em>{n.created ? new Date(n.created).toLocaleString([], { dateStyle: "short", timeStyle: "short" }) : ""}</em>
+                <em>{typeOf(n)}</em>
+                <em>{n.kind === "file" ? fmt(n.size) : ""}</em>
+              </>)}
             </div>
           ))}
           {!items.length && <p className="empty">{q ? "No matches" : ro ? "This folder is read-only and empty" : "This folder is empty"}</p>}
