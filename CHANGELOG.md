@@ -3,6 +3,9 @@
 All notable changes to this project. Dates are 2026-12-01 (the scaffold was written in one session).
 
 ## [Unreleased]
+- Changed: soft pixel theme (light by default); Paint, Notes and Webcam redesigned.
+- Changed: LinkedIn, GitHub, YouTube and Facebook open in windows inside the site.
+- Added: Spotify widget and app (`src/lib/spotify.ts`); custom app icons (`src/lib/icons.ts`).
 - Added: desktop folders, cut/paste, drag into folders, multi-select, Refresh (all saved in the visitor's browser).
 - Changed: app and folder icons now use Tabler Icons (MIT).
 - Added: right-click menus on desktop icons and in File Explorer; calendar popup from the clock.

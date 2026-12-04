@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
-import { IconFileCv, IconBrandLinkedin, IconBrandGithub, IconBrandYoutube, IconBrandFacebook, IconFolderFilled, IconWorld, IconBrush, IconCamera, IconPlayerPlay, IconShieldLock, IconNotes, IconSettings } from "@tabler/icons-react";
+import { IconFileCv, IconBrandLinkedin, IconBrandGithub, IconBrandYoutube, IconBrandFacebook, IconFolderFilled, IconWorld, IconBrush, IconCamera, IconPlayerPlay, IconShieldLock, IconNotes, IconSettings, IconBrandSpotify } from "@tabler/icons-react";
 import Explorer from "./explorer/Explorer";
 import Paint from "./paint/Paint";
 import Camera from "./camera/Camera";
@@ -11,6 +11,10 @@ import Resume from "./resume/Resume";
 import Video from "./video/Video";
 import { VIDEOS } from "@/lib/videos";
 import { LINKS } from "@/lib/links";
+import { ICONS } from "@/lib/icons";
+import Notes from "./notes/Notes";
+import { GitHub, ProfileCard, YouTube } from "./social/Social";
+import { SpotifyPlayer } from "@/widgets/Spotify";
 import { usePrefs } from "@/lib/prefs";
 
 function Settings() {
@@ -27,31 +31,19 @@ function Settings() {
   );
 }
 
-function Notes() {
-  const [text, setText] = useState(() => localStorage.getItem("note") ?? "");
-  useEffect(() => localStorage.setItem("note", text), [text]);
-  return <textarea className="notes" value={text} onChange={(e) => setText(e.target.value)} placeholder="Start typing…" />;
-}
+type App = { title: string; icon: ReactNode; el: ReactNode; size?: [number, number]; adminOnly?: boolean; color?: string };
 
-type App = { title: string; icon: ReactNode; el: ReactNode; size?: [number, number]; adminOnly?: boolean; href?: string; color?: string };
-
-// A link opens in a new tab. Until its address is set, it opens a placeholder window.
-const social = (title: string, icon: ReactNode, url: string, color: string): App => ({
-  title, icon, color, size: [360, 200],
-  href: url.startsWith("https://") ? url : undefined,
-  el: <div className="pad"><h3>{title}</h3><p>This link hasn’t been added yet.</p></div>,
-});
-
-export const APPS: Record<string, App> = {
+const BASE: Record<string, App> = {
   resume: { color: "#ffd166", title: "Resume", icon: <IconFileCv />, el: <Resume />, size: [720, 640] },
-  linkedin: social("LinkedIn", <IconBrandLinkedin />, LINKS.linkedin, "#5aa9f5"),
-  github: social("GitHub", <IconBrandGithub />, LINKS.github, "#e6e6e6"),
-  youtube: social("YouTube", <IconBrandYoutube />, LINKS.youtube, "#ff6b6b"),
-  facebook: social("Facebook", <IconBrandFacebook />, LINKS.facebook, "#7c9cff"),
+  linkedin: { color: "#5aa9f5", title: "LinkedIn", icon: <IconBrandLinkedin />, el: <ProfileCard name="LinkedIn" url={LINKS.linkedin} />, size: [420, 320] },
+  github: { color: "#e6e6e6", title: "GitHub", icon: <IconBrandGithub />, el: <GitHub />, size: [620, 520] },
+  youtube: { color: "#ff6b6b", title: "YouTube", icon: <IconBrandYoutube />, el: <YouTube />, size: [720, 520] },
+  facebook: { color: "#7c9cff", title: "Facebook", icon: <IconBrandFacebook />, el: <ProfileCard name="Facebook" url={LINKS.facebook} />, size: [420, 320] },
+  spotify: { color: "#7bd88f", title: "Spotify", icon: <IconBrandSpotify />, el: <SpotifyPlayer />, size: [380, 460] },
   explorer: { color: "#f5c542", title: "File Explorer", icon: <IconFolderFilled />, el: <Explorer />, size: [760, 480] },
   browser: { color: "#4cc9f0", title: "Browser", icon: <IconWorld />, el: <Browser />, size: [860, 560] },
   paint: { color: "#f78c6b", title: "Paint", icon: <IconBrush />, el: <Paint />, size: [840, 600] },
-  camera: { color: "#c9d1d9", title: "Camera", icon: <IconCamera />, el: <Camera />, size: [520, 480] },
+  camera: { color: "#c9d1d9", title: "Webcam", icon: <IconCamera />, el: <Camera />, size: [520, 480] },
   media: { color: "#ff9f1c", title: "Media Player", icon: <IconPlayerPlay />, el: <Media />, size: [560, 420] },
   admin: { color: "#80ed99", title: "Admin Console", icon: <IconShieldLock />, el: <AdminConsole />, size: [520, 400], adminOnly: true },
   notes: { color: "#ffe066", title: "Notes", icon: <IconNotes />, el: <Notes /> },
@@ -64,3 +56,12 @@ export const APPS: Record<string, App> = {
     size: [720, 470],
   }])),
 };
+
+// Your uploaded icons (src/lib/icons.ts) replace the built-in ones.
+export const APPS: Record<string, App> = Object.fromEntries(
+  Object.entries(BASE).map(([id, app]) => [
+    id,
+    // eslint-disable-next-line @next/next/no-img-element
+    ICONS[id] ? { ...app, icon: <img className="own-icon" src={ICONS[id]} alt="" draggable={false} /> } : app,
+  ])
+);

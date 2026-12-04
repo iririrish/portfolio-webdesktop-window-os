@@ -11,6 +11,7 @@ import Window from "./Window";
 import Calendar from "./Calendar";
 import { useApp } from "./useApp";
 
+const SpotifyWidget = dynamic(() => import("@/widgets/SpotifyWidget"), { ssr: false });
 const Items = dynamic(() => import("./Items"), { ssr: false }); // reads the saved arrangement from the browser
 
 function Clock() {
@@ -70,6 +71,7 @@ export default function Desktop({ mode, config }: { mode: "public" | "admin"; co
       onContextMenu={(e) => { if (!(e.target as HTMLElement).closest("input,textarea,.win")) e.preventDefault(); }}
     >
       <Items folder={null} />
+      <SpotifyWidget />
 
       <div className="wins">
         {wins.map((w) => <Window key={w.id} w={w} active={w.id === active?.id} />)}

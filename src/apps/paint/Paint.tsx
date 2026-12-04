@@ -6,6 +6,7 @@ import {
 } from "@fluentui/react-icons";
 import { saveFile, downloadBlob } from "@/fs/fs";
 import { floodFill } from "./fill";
+import Menu, { type MenuAt, type MenuItem } from "@/desktop/Menu";
 
 const W = 800, H = 500, MAX_UNDO = 30;
 const TOOLS = [
@@ -20,8 +21,8 @@ const TOOLS = [
   ["ellipse", "Ellipse", <Oval24Regular key="i" />],
 ] as const;
 type Tool = (typeof TOOLS)[number][0];
-const COLORS = ["#000000", "#7f7f7f", "#880015", "#ed1c24", "#ff7f27", "#fff200", "#22b14c", "#00a2e8", "#3f48cc", "#a349a4",
-  "#ffffff", "#c3c3c3", "#b97a57", "#ffaec9", "#ffc90e", "#efe4b0", "#b5e61d", "#99d9ea", "#7092be", "#c8bfe7"];
+const COLORS = ["#000000", "#7f7f7f", "#e63973", "#ff8fab", "#ffb26b", "#ffe66d", "#7bd88f", "#6fd6e8", "#6c7ee1", "#b57edc",
+  "#ffffff", "#d9d2e0", "#ffc2d9", "#ffdce6", "#ffe0c2", "#fff6c2", "#cdf2c4", "#c9f1f5", "#c9d3ff", "#e6d4f7"];
 
 export default function Paint() {
   const cv = useRef<HTMLCanvasElement>(null);
@@ -35,6 +36,9 @@ export default function Paint() {
   const [size, setSize] = useState(4);
   const [text, setText] = useState<{ x: number; y: number; value: string } | null>(null);
   const [msg, setMsg] = useState("");
+  const [menu, setMenu] = useState<MenuAt | null>(null);
+  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
+  const picker = useRef<HTMLInputElement>(null);
 
   const ctx = () => cv.current!.getContext("2d", { willReadFrequently: true })!;
   const grab = () => ctx().getImageData(0, 0, W, H);
@@ -116,6 +120,29 @@ export default function Paint() {
   };
   const blob = (f: (b: Blob) => void) => cv.current!.toBlob((b) => b && f(b));
 
+  const flip = () => {
+    remember();
+    const copy = document.createElement("canvas");
+    copy.width = W; copy.height = H;
+    copy.getContext("2d")!.drawImage(cv.current!, 0, 0);
+    const c = ctx();
+    c.save(); c.translate(W, 0); c.scale(-1, 1); c.drawImage(copy, 0, 0); c.restore();
+  };
+  const invert = () => {
+    remember();
+    const img = grab();
+    for (let i = 0; i < img.data.length; i += 4) for (let k = 0; k < 3; k++) img.data[i + k] = 255 - img.data[i + k];
+    ctx().putImageData(img, 0, 0);
+  };
+  const clear = () => { remember(); white(); };
+  const save = () => blob((b) => saveFile("drawing.png", b).then(() => setMsg("Saved to This PC"), () => setMsg("Couldn't save: storage may be full")));
+  const MENUS: Record<string, () => MenuItem[]> = {
+    File: () => [{ label: "New", run: clear }, { label: "Save to This PC", run: save }, { label: "Export PNG", run: () => blob((b) => downloadBlob(b, "drawing.png")) }],
+    Edit: () => [{ label: "Undo (Ctrl+Z)", disabled: !past.current.length, run: undo }, { label: "Redo (Ctrl+Y)", disabled: !future.current.length, run: redo }],
+    Image: () => [{ label: "Flip horizontal", run: flip }, { label: "Invert colors", run: invert }, { label: "Clear image", run: clear }],
+    Colors: () => [{ label: "Edit colors…", run: () => picker.current?.click() }],
+  };
+
   return (
     <div
       className="col pt"
@@ -128,13 +155,19 @@ export default function Paint() {
         else if (k === "y" || k === "z") { e.preventDefault(); redo(); }
       }}
     >
-      <div className="app-bar">
-        <button title="Undo (Ctrl+Z)" aria-label="Undo" disabled={!past.current.length} onClick={undo}><ArrowUndo24Regular /></button>
-        <button title="Redo (Ctrl+Y)" aria-label="Redo" disabled={!future.current.length} onClick={redo}><ArrowRedo24Regular /></button>
+      <div className="menubar">
+        {Object.keys(MENUS).map((name) => (
+          <button
+            key={name}
+            aria-haspopup="menu"
+            onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setMenu({ x: r.left, y: r.bottom, items: MENUS[name]() }); }}
+          >
+            {name}
+          </button>
+        ))}
+        <button aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!past.current.length} onClick={undo}><ArrowUndo24Regular /></button>
+        <button aria-label="Redo" title="Redo (Ctrl+Y)" disabled={!future.current.length} onClick={redo}><ArrowRedo24Regular /></button>
         <label className="pt-size">Size <input type="range" min={1} max={40} value={size} onChange={(e) => setSize(+e.target.value)} /></label>
-        <button onClick={() => { remember(); white(); }}>Clear</button>
-        <button onClick={() => blob((b) => downloadBlob(b, "drawing.png"))}>Export PNG</button>
-        <button onClick={() => blob((b) => saveFile("drawing.png", b).then(() => setMsg("Saved to This PC"), () => setMsg("Couldn't save: storage may be full")))}>Save to This PC</button>
       </div>
       <div className="pt-main">
         <div className="pt-tools">
@@ -144,7 +177,7 @@ export default function Paint() {
         </div>
         <div className="pt-area">
           <div className="pt-sheet">
-            <canvas ref={cv} width={W} height={H} className="paint" onPointerDown={down} onPointerMove={draw} onPointerUp={end} onPointerCancel={end} />
+            <canvas ref={cv} width={W} height={H} className="paint" onPointerDown={down} onPointerMove={(e) => { const p = pos(e); setAt({ x: Math.round(p.x), y: Math.round(p.y) }); draw(e); }} onPointerLeave={() => setAt(null)} onPointerUp={end} onPointerCancel={end} />
             {text && (
               <input
                 autoFocus
@@ -161,12 +194,13 @@ export default function Paint() {
         </div>
       </div>
       <div className="pt-colors">
-        <input type="color" aria-label="Custom color" value={color} onChange={(e) => setColor(e.target.value)} />
+        <input ref={picker} type="color" aria-label="Custom color" value={color} onChange={(e) => setColor(e.target.value)} />
         <div>
           {COLORS.map((c) => <button key={c} aria-label={`Color ${c}`} aria-pressed={color === c} style={{ background: c }} onClick={() => setColor(c)} />)}
         </div>
       </div>
-      {msg && <div className="note">{msg}</div>}
+      <div className="status"><span>{msg || TOOLS.find(([id]) => id === tool)![1]}</span><span>{at ? `${at.x}, ${at.y}` : ""}</span><span>{W}×{H}</span></div>
+      {menu && <Menu at={menu} close={() => setMenu(null)} />}
     </div>
   );
 }
