@@ -9,6 +9,8 @@ import type { Config } from "@/lib/config";
 import { APPS } from "@/apps/registry";
 import Window from "./Window";
 import Calendar from "./Calendar";
+import Start from "./Start";
+import QuickSettings from "./QuickSettings";
 import { useApp } from "./useApp";
 
 const SpotifyWidget = dynamic(() => import("@/widgets/SpotifyWidget"), { ssr: false });
@@ -32,13 +34,13 @@ function Clock() {
 
 export default function Desktop({ mode, config }: { mode: "public" | "admin"; config: Config }) {
   const { wins, open, minimize, focus, snap, restore } = useWM();
-  const { theme } = usePrefs();
+  const { theme, brightness, widgets } = usePrefs();
   const appOf = useApp();
   const live = useSite((s) => s.config);
   const ids = Object.keys(APPS).filter((id) => mode === "admin" || !APPS[id].adminOnly);
   const [start, setStart] = useState(false);
   const [cal, setCal] = useState(false);
-  const [q, setQ] = useState("");
+  const [quick, setQuick] = useState(false);
   const active = wins.filter((w) => !w.min).sort((a, b) => a.z - b.z).at(-1);
 
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
@@ -46,7 +48,7 @@ export default function Desktop({ mode, config }: { mode: "public" | "admin"; co
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { setStart(false); setCal(false); }
+      if (e.key === "Escape") { setStart(false); setCal(false); setQuick(false); }
       if (!e.ctrlKey || !e.altKey || !active) return;
       const keys: Record<string, () => void> = {
         ArrowLeft: () => snap(active.id, "left"),
@@ -60,10 +62,7 @@ export default function Desktop({ mode, config }: { mode: "public" | "admin"; co
     return () => removeEventListener("keydown", onKey);
   }, [active, snap, restore]);
 
-  const closeAll = () => { setStart(false); setCal(false); };
-  const launch = (id: string) => { open(id); closeAll(); };
-  const shown = ids.filter((id) => APPS[id].title.toLowerCase().includes(q.toLowerCase()));
-
+  const closeAll = () => { setStart(false); setCal(false); setQuick(false); };
   return (
     <div
       className="desk"
@@ -71,33 +70,26 @@ export default function Desktop({ mode, config }: { mode: "public" | "admin"; co
       onContextMenu={(e) => { if (!(e.target as HTMLElement).closest("input,textarea,.win")) e.preventDefault(); }}
     >
       <Items folder={null} />
-      <SpotifyWidget />
+      <div style={widgets ? undefined : { display: "none" }}><SpotifyWidget /></div>
 
       <div className="wins">
         {wins.map((w) => <Window key={w.id} w={w} active={w.id === active?.id} />)}
       </div>
 
-      {(start || cal) && <div className="shade" onMouseDown={closeAll} onContextMenu={(e) => { e.preventDefault(); closeAll(); }} />}
+      {(start || cal || quick) && <div className="shade" onMouseDown={closeAll} onContextMenu={(e) => { e.preventDefault(); closeAll(); }} />}
 
-      {start && (
-        <div className="start">
-          <input autoFocus placeholder="Search apps" value={q} onChange={(e) => setQ(e.target.value)} />
-          <div className="grid">
-            {shown.map((id) => (
-              <button key={id} onClick={() => launch(id)}>{APPS[id].icon}<span>{APPS[id].title}</span></button>
-            ))}
-          </div>
-          {!shown.length && <p>No apps found</p>}
-        </div>
-      )}
+      {start && <Start ids={ids} close={closeAll} />}
 
+      {quick && <QuickSettings openSettings={() => { open("settings"); closeAll(); }} />}
       {cal && <Calendar />}
 
+      {brightness < 100 && <div className="dim-layer" style={{ opacity: (100 - brightness) / 100 }} />}
+
       <div className="taskbar">
-        <button className={`tbtn${start ? " on" : ""}`} aria-label="Start" onClick={() => { setStart(!start); setCal(false); setQ(""); }}>
+        <button className={`tbtn${start ? " on" : ""}`} aria-label="Start" onClick={() => { setStart(!start); setCal(false); setQuick(false); }}>
           <span className="logo"><i /><i /><i /><i /></span>
         </button>
-        <button className="tbtn" aria-label="Search" onClick={() => { setStart(true); setCal(false); setQ(""); }}><Search24Regular /></button>
+        <button className="tbtn" aria-label="Search" onClick={() => { setStart(true); setCal(false); setQuick(false); }}><Search24Regular /></button>
         <div className="tb-c">
           {wins.map((w) => (
             <button
@@ -110,8 +102,11 @@ export default function Desktop({ mode, config }: { mode: "public" | "admin"; co
             </button>
           ))}
         </div>
-        <div className="tray"><Wifi124Regular /><Speaker224Regular /><Battery1024Regular />
-          <button className="clock-btn" aria-label="Calendar" aria-expanded={cal} onClick={() => { setCal(!cal); setStart(false); }}><Clock /></button>
+        <div className="tray">
+          <button className="tray-btn" aria-label="Quick settings" aria-expanded={quick} onClick={() => { setQuick(!quick); setStart(false); setCal(false); }}>
+            <Wifi124Regular /><Speaker224Regular /><Battery1024Regular />
+          </button>
+          <button className="clock-btn" aria-label="Calendar" aria-expanded={cal} onClick={() => { setCal(!cal); setStart(false); setQuick(false); }}><Clock /></button>
          </div>
       </div>
     </div>

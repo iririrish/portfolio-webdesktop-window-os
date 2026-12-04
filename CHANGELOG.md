@@ -3,6 +3,8 @@
 All notable changes to this project. Dates are 2026-12-01 (the scaffold was written in one session).
 
 ## [Unreleased]
+- Changed: rounded glass look replaces the pixel theme.
+- Added: Windows 11-style right-click menus with submenus, Start menu with places sidebar, quick settings panel, icon sizes, Properties.
 - Changed: soft pixel theme (light by default); Paint, Notes and Webcam redesigned.
 - Changed: LinkedIn, GitHub, YouTube and Facebook open in windows inside the site.
 - Added: Spotify widget and app (`src/lib/spotify.ts`); custom app icons (`src/lib/icons.ts`).
