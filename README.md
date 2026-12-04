@@ -68,6 +68,6 @@ It then appears on the desktop, taskbar and Start menu in both environments.
 
 ## Licenses and assets
 
-- Icons: [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) (MIT). No Microsoft icons or wallpapers are used.
+- Icons: [Tabler Icons](https://github.com/tabler/tabler-icons) (MIT) and [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) (MIT). No Microsoft icons or wallpapers are used.
 - The wallpaper in `public/wallpapers/` is user-provided artwork. Use only art you have the right to use.
 - If you copy code or assets from other open-source projects, keep their license notices.

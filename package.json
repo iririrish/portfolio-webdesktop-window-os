@@ -10,6 +10,7 @@
     "@fluentui/react-icons": "^2.0.0",
     "@supabase/ssr": "^0.6.1",
     "@supabase/supabase-js": "^2.49.0",
+    "@tabler/icons-react": "^3.55.0",
     "idb-keyval": "^6.2.1",
     "next": "^15.5.0",
     "pdfjs-dist": "^6.5.438",

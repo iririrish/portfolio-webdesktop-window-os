@@ -2,14 +2,15 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import {
   Folder24Regular, Document24Regular, Image24Regular, DocumentPdf24Regular, FolderAdd24Regular,
-  ArrowUpload24Regular, ArrowDownload24Regular, Delete24Regular, Rename24Regular, ArrowUp24Regular, ArrowLeft24Regular, ArrowRight24Regular, Folder24Filled,
+  ArrowUpload24Regular, ArrowDownload24Regular, Delete24Regular, Rename24Regular, ArrowUp24Regular, ArrowLeft24Regular, ArrowRight24Regular,
   Grid24Regular, TextBulletListLtr24Regular, LockClosed16Regular,
 } from "@fluentui/react-icons";
+import { IconFolderFilled } from "@tabler/icons-react";
 import Menu, { type MenuAt } from "@/desktop/Menu";
 import { loadAll, put, remove, make, uniq, isInside, maxBytes, downloadBlob, type FsNode } from "@/fs/fs";
 
 const iconOf = (n: FsNode) =>
-  n.kind === "folder" ? <Folder24Filled className="folder" /> : n.mime?.startsWith("image/") ? <Image24Regular /> :
+  n.kind === "folder" ? <IconFolderFilled size={24} className="folder" /> : n.mime?.startsWith("image/") ? <Image24Regular /> :
   n.mime === "application/pdf" ? <DocumentPdf24Regular /> : <Document24Regular />;
 const fmt = (b = 0) => (b < 1024 ? `${b} B` : b < 1048576 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1048576).toFixed(1)} MB`);
 

@@ -3,6 +3,8 @@
 All notable changes to this project. Dates are 2026-12-01 (the scaffold was written in one session).
 
 ## [Unreleased]
+- Added: desktop folders, cut/paste, drag into folders, multi-select, Refresh (all saved in the visitor's browser).
+- Changed: app and folder icons now use Tabler Icons (MIT).
 - Added: right-click menus on desktop icons and in File Explorer; calendar popup from the clock.
 - Added: YouTube video shortcuts and player (list in `src/lib/videos.ts`).
 - Added: Paint tool column, color palette, fill, color picker, text, undo/redo.
