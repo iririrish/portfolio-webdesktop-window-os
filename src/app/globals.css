@@ -110,3 +110,20 @@ svg{flex:none}
 @media(max-width:767px){.tray svg{display:none}.task{flex-basis:40px;padding:0;justify-content:center}.task span{display:none}
 .ex-head,.list .ex-it{min-width:0;grid-template-columns:36px 1fr}.ex-head{display:none}.list .ex-it em{display:none}}
 .ex-it span svg{width:12px;height:12px;margin-left:4px;vertical-align:-1px}
+.pt{outline:0}
+.pt-size{display:flex;align-items:center;gap:6px}
+.pt-main{flex:1;display:flex;min-height:0}
+.pt-tools{display:grid;grid-template-columns:repeat(2,36px);grid-auto-rows:36px;align-content:start;gap:2px;padding:4px;border-right:1px solid var(--line);overflow:auto}
+.pt-tools button{display:grid;place-items:center;border:1px solid transparent}
+.pt-tools button:hover{background:var(--accent-s)}
+.pt-tools button[aria-pressed=true]{background:var(--accent-s);border-color:var(--accent)}
+.pt-area{flex:1;min-width:0;overflow:auto;padding:8px;background:var(--base)}
+.pt-sheet{position:relative;max-width:800px}
+.pt-sheet .paint{display:block;width:100%;height:auto}
+.pt-text{position:absolute;min-width:80px;max-width:60%;border:1px dashed #4CA2E8;background:transparent;outline:0;padding:0;font:16px system-ui,sans-serif}
+.pt-colors{display:flex;gap:8px;align-items:center;padding:6px;border-top:1px solid var(--line)}
+.pt-colors input{width:36px;height:36px;padding:0;border:0;background:none}
+.pt-colors div{display:grid;grid-template-columns:repeat(10,18px);gap:2px}
+.pt-colors div button{height:18px;padding:0;border:1px solid var(--line)}
+.pt-colors div button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:-1px}
+@media(max-width:767px){.pt-tools{grid-template-columns:36px}}
