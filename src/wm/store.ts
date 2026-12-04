@@ -28,13 +28,16 @@ const upd = (id: string, f: (w: Win) => Win) => (s: WM) => ({ wins: s.wins.map((
 export const useWM = create<WM>((set) => ({
   wins: [],
   top: 1,
-  open: (app) =>
+  open: (app) => {
+    const href = APPS[app]?.href;
+    if (href) return void window.open(href, "_blank", "noopener,noreferrer");
     set((s) => {
       const n = s.wins.length % 8;
       const [w, h] = APPS[app]?.size ?? [560, 380];
       const win: Win = { id: `${app}-${Date.now()}`, app, x: 80 + n * 28, y: 30 + n * 28, w, h, min: false, z: s.top + 1 };
       return { top: s.top + 1, wins: [...s.wins, win] };
-    }),
+    });
+  },
   focus: (id) => set((s) => ({ top: s.top + 1, ...upd(id, (w) => ({ ...w, min: false, z: s.top + 1 }))(s) })),
   minimize: (id) => set(upd(id, (w) => ({ ...w, min: true }))),
   close: (id) => set((s) => ({ wins: s.wins.filter((w) => w.id !== id) })),

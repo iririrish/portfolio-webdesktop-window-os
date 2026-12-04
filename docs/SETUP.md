@@ -2,18 +2,9 @@
 
 Menu names in the Supabase, GitHub and Vercel dashboards change from time to time. If a label differs slightly, look for the closest match.
 
-Do the parts in order: **0 → 1 → 2 → 3 → 4**. Keep a notes file open to collect the values marked 📝.
+Do the parts in order: **1 → 2 → 3 → 4**. The code is on the `main` branch. Keep a notes file open to collect the values marked 📝.
 
 ---
-
-## 0. Get the code onto GitHub
-
-1. Unzip `webdesktop.zip`. You should see `package.json`, `src`, `public`, `supabase`, `docs` directly inside the `webdesktop` folder.
-2. Open your repo on GitHub. Click the branch dropdown, type `dev/fresh-desktop`, and choose **Create branch**.
-3. Press the `.` key. The web editor opens.
-4. In the file list, delete the old files (not `.git`).
-5. Drag the **contents** of the `webdesktop` folder into the file list. **`package.json` must end up at the repo root**, not inside a subfolder, or Vercel will not detect Next.js.
-6. Click the Source Control icon, write a message, and **Commit & Push** to `dev/fresh-desktop`.
 
 ## 1. Run it locally (optional, recommended)
 
@@ -59,7 +50,7 @@ If you get an error mentioning `nulls not distinct`, your database is older than
 2. **Site URL**: your Vercel production address (you will know it after part 3; use `http://localhost:3000` until then).
 3. **Redirect URLs**, add each of these:
    - `http://localhost:3000/**`
-   - `https://<your-vercel-project>.vercel.app/**`
+   - `https://<your-vercel-project>.vercel.app/**` (keep the `/**`; login returns to `/auth/callback`)
    - for preview builds: `https://<your-vercel-project>-*.vercel.app/**`
    (use your real project name; do not use a bare `https://*.vercel.app/**`)
 4. Save.
@@ -78,7 +69,7 @@ If you get an error mentioning `nulls not distinct`, your database is older than
 3. **Never** use or share the `service_role` / “secret” key. This project does not need it.
 
 ### 2.8 Local environment file
-In the project folder, copy `.env.example` to `.env.local` and fill in:
+Only needed to run the site on your own computer. In the project folder, create a file named `.env.local` containing:
 ```
 NEXT_PUBLIC_SUPABASE_URL=https://abcd1234.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-or-publishable-key
@@ -103,22 +94,17 @@ Before clicking Deploy, open **Environment Variables** and add both, for all env
 These values are baked in at build time. If you change them later, **redeploy**.
 
 ### 3.3 Which branch is the live site
-Vercel treats your repo’s default branch (`main`) as Production. `main` still has your old code, so for now:
-1. Project → **Settings** → **Git** (or **Environments → Production → Branch Tracking**).
-2. Set the **Production Branch** to `dev/fresh-desktop`.
-3. Later, when you merge into `main`, set it back to `main`.
-
-(Preview deployments from other branches are protected by Vercel login by default, so visitors cannot open them. A production branch is public.)
+The **Production Branch** should be `main`, which is Vercel's default. Other branches get preview deployments.
 
 ### 3.4 Deploy and read the build log
-1. Click **Deploy**, or if it already deployed `main`, push a commit to `dev/fresh-desktop`.
+1. Click **Deploy**, or if it already deployed `main`, push a commit to `main`.
 2. If the build fails, open the log and look at the first red error. Common ones:
 
 | Error says | Fix |
 |---|---|
 | `has no exported member 'SomethingIcon'` | That icon name does not exist. Pick another from the Fluent icon catalog, or paste the error to me. |
 | `Cannot find module '…'` | A package is missing from `package.json`. Paste the error. |
-| `No Next.js version detected` | `package.json` is not at the repo root (see 0.5). |
+| `No Next.js version detected` | `package.json` is not at the repo root. |
 | TypeScript error with a file and line | Paste the full error to me. |
 
 ### 3.5 Finish wiring
@@ -157,3 +143,8 @@ Project → **Settings → Domains** → add your domain and follow the DNS inst
 | Wallpaper does not change for visitors | You did not click Publish, or the 60-second cache has not expired. |
 | Site works but `/admin` says “Supabase isn’t configured” | The two environment variables are missing in Vercel. Add them and redeploy. |
 | Site stopped responding after weeks of no use | Free Supabase projects can pause when unused. Open the Supabase dashboard and restore the project. |
+
+## 6. Resume and social links
+
+- **Resume:** in `/admin`, upload a PDF with “resume” or “CV” in its name to Documents, then **Publish**. The newest matching PDF is shown.
+- **Social links:** edit `src/lib/links.ts` on GitHub, paste your `https://` addresses and commit. Vercel redeploys by itself.

@@ -79,3 +79,8 @@ svg{flex:none}
 .app-bar input[type=text]{flex:1;min-width:120px;height:28px;border:1px solid var(--line);border-radius:4px;background:var(--win);color:inherit;padding:0 8px;font:inherit;user-select:text}
 .paint{max-width:100%;touch-action:none;background:#fff;cursor:crosshair}
 .note{padding:6px 10px;font-size:12px;color:var(--text2)}
+.pdf{background:var(--win)}
+.pdf .app-bar button{display:grid;place-items:center}
+.pdf-area{flex:1;min-height:0;overflow:auto;padding:12px;background:var(--base);scrollbar-gutter:stable}
+.pdf-area canvas{display:block;margin:0 auto;background:#fff;box-shadow:0 2px 8px #0003}
+@media(max-width:767px){.taskbar{justify-content:flex-start}.tb-c{overflow-x:auto;max-width:calc(100% - 76px)}.tbtn{flex:none}}

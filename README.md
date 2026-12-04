@@ -11,14 +11,15 @@ A Windows 11-style desktop that runs in the browser. Visitors get a public deskt
 | Desktop | Wallpaper, centered taskbar, Start menu with search, tray with clock, desktop icons, right-click menu, light and dark theme |
 | Windows | Several at once; drag, resize, minimize, maximize, close; snap by dragging to a screen edge or with `Ctrl+Alt+Arrows`; full-screen windows on phones |
 | File Explorer | Grid and list views, search, sort, new folder, upload (drag in or button), rename (F2), delete, drag to move, download, preview of images, PDFs and text |
+| Portfolio | Resume viewer (pages, zoom, full screen, download); LinkedIn, GitHub, YouTube and Facebook shortcuts set in `src/lib/links.ts` |
 | Apps | Notes (autosave), Paint, Camera, Browser, Media Player, Settings |
 | Visitors | Files, notes, drawings and photos are stored in their own browser (IndexedDB). They can never change the owner’s content. |
 | Admin (`/admin`) | GitHub sign-in, Admin Console, permanent files and folders in Supabase, wallpaper chosen from uploaded images, draft then **Publish** |
 
 ## Roadmap
 
-- **Phase 5:** Widgets (calendar, notes, Spotify), social media apps, desktop icon and taskbar settings in Admin.
-- **Phase 6:** YouTube video app, resume shortcut, PDF viewer, image viewer, 3D viewer.
+- **Phase 5:** Widgets (calendar, notes, Spotify), desktop icon and taskbar settings in Admin.
+- **Phase 6:** YouTube video app, image viewer, 3D viewer.
 - **Phase 7:** Tests, mobile polish, performance, deployment checklist.
 
 ## Tech
