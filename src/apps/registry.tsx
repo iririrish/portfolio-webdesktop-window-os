@@ -13,7 +13,6 @@ import { VIDEOS } from "@/lib/videos";
 import { LINKS } from "@/lib/links";
 import { ICONS } from "@/lib/icons";
 import Notes from "./notes/Notes";
-import { GitHub, ProfileCard, YouTube } from "./social/Social";
 import { SpotifyPlayer } from "@/widgets/Spotify";
 import { usePrefs } from "@/lib/prefs";
 
@@ -31,14 +30,22 @@ function Settings() {
   );
 }
 
-type App = { title: string; icon: ReactNode; el: ReactNode; size?: [number, number]; adminOnly?: boolean; color?: string };
+type App = {
+  href?: string; title: string; icon: ReactNode; el: ReactNode; size?: [number, number]; adminOnly?: boolean; color?: string };
+
+// A link opens in a new tab. Until its address is set, it opens a placeholder window.
+const social = (title: string, icon: ReactNode, url: string, color: string): App => ({
+  title, icon, color, size: [360, 200],
+  href: url.startsWith("https://") ? url : undefined,
+  el: <div className="pad"><h3>{title}</h3><p>This link hasn’t been added yet.</p></div>,
+});
 
 const BASE: Record<string, App> = {
   resume: { color: "#ffd166", title: "Resume", icon: <IconFileCv />, el: <Resume />, size: [720, 640] },
-  linkedin: { color: "#5aa9f5", title: "LinkedIn", icon: <IconBrandLinkedin />, el: <ProfileCard name="LinkedIn" url={LINKS.linkedin} />, size: [420, 320] },
-  github: { color: "#e6e6e6", title: "GitHub", icon: <IconBrandGithub />, el: <GitHub />, size: [620, 520] },
-  youtube: { color: "#ff6b6b", title: "YouTube", icon: <IconBrandYoutube />, el: <YouTube />, size: [720, 520] },
-  facebook: { color: "#7c9cff", title: "Facebook", icon: <IconBrandFacebook />, el: <ProfileCard name="Facebook" url={LINKS.facebook} />, size: [420, 320] },
+  linkedin: social("LinkedIn", <IconBrandLinkedin />, LINKS.linkedin, "#5aa9f5"),
+  github: social("GitHub", <IconBrandGithub />, LINKS.github, "#e6e6e6"),
+  youtube: social("YouTube", <IconBrandYoutube />, LINKS.youtube, "#ff6b6b"),
+  facebook: social("Facebook", <IconBrandFacebook />, LINKS.facebook, "#7c9cff"),
   spotify: { color: "#7bd88f", title: "Spotify", icon: <IconBrandSpotify />, el: <SpotifyPlayer />, size: [380, 460] },
   explorer: { color: "#f5c542", title: "File Explorer", icon: <IconFolderFilled />, el: <Explorer />, size: [760, 480] },
   browser: { color: "#4cc9f0", title: "Browser", icon: <IconWorld />, el: <Browser />, size: [860, 560] },

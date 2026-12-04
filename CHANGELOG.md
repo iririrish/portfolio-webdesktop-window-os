@@ -3,6 +3,8 @@
 All notable changes to this project. Dates are 2026-12-01 (the scaffold was written in one session).
 
 ## [Unreleased]
+- Changed: pink glass colors; social shortcuts open in a new tab again.
+- Added: files in `public/files` appear in File Explorer, including `.url` website shortcuts and folder emblems.
 - Changed: rounded glass look replaces the pixel theme.
 - Added: Windows 11-style right-click menus with submenus, Start menu with places sidebar, quick settings panel, icon sizes, Properties.
 - Changed: soft pixel theme (light by default); Paint, Notes and Webcam redesigned.

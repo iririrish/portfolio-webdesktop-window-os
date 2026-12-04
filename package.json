@@ -2,7 +2,9 @@
   "name": "webdesktop",
   "private": true,
   "scripts": {
+    "predev": "node scripts/index-files.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/index-files.mjs",
     "build": "next build",
     "start": "next start"
   },

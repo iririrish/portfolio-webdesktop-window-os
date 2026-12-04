@@ -30,6 +30,8 @@ export const useWM = create<WM>((set) => ({
   wins: [],
   top: 1,
   open: (app) => {
+    const href = APPS[app]?.href;
+    if (href) return void window.open(href, "_blank", "noopener,noreferrer");
     set((s) => {
       const n = s.wins.length % 8;
       const [w, h] = APPS[app.split(":")[0]]?.size ?? [560, 380];
