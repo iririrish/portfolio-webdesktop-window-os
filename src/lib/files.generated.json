@@ -14,14 +14,5 @@
   {
     "path": "Videos",
     "folder": true
-  },
-  {
-    "path": "Websites",
-    "folder": true
-  },
-  {
-    "path": "Websites/My GitHub.url",
-    "size": 54,
-    "link": "https://github.com/iririrish"
   }
 ]

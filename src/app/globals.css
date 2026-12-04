@@ -49,7 +49,7 @@ svg{flex:none}
 .ex-bar button:disabled{opacity:.35}
 .ex-bar select,.ex-bar input{height:28px;border:1px solid var(--line);border-radius:4px;background:var(--win);color:inherit;font:inherit;padding:0 6px;width:auto}
 .ex-bar input[placeholder]{width:110px}
-.ex-path{flex:1;min-width:120px;display:flex;gap:4px;align-items:center;overflow:hidden;white-space:nowrap}
+.ex-path{flex:1 1 240px;min-width:0;display:flex;gap:4px;align-items:center;overflow:hidden;white-space:nowrap}
 .ex-path span{cursor:pointer;padding:2px 4px;border-radius:4px}.ex-path span:hover{background:var(--accent-s)}
 .ex-main{flex:1;display:flex;min-height:0}
 .ex-side{width:150px;padding:6px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
@@ -237,3 +237,13 @@ svg{flex:none}
 .fold .folder{width:100%;height:100%;color:#f5c542}.fold .mark{position:absolute;right:-2px;bottom:0;width:55%;height:55%;color:var(--accent);background:var(--win);border-radius:3px}
 .ex-it>.fold{width:36px;height:36px}.list .ex-it>.fold{width:20px;height:20px;margin-left:8px}
 .ex-prev audio,.ex-prev video{width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.about{text-align:center}.about img{width:96px;height:96px;object-fit:cover;border-radius:50%}.about ul{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:0;list-style:none}.about li{padding:3px 10px;border-radius:12px;background:var(--accent-s)}.about .row{justify-content:center}
+.projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;align-content:start}
+.projects article{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--accent-s)}.projects h3{margin:8px 0 4px}.projects p{margin:0 0 8px}
+.projects img,.noimg{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px}.noimg{display:grid;place-items:center;background:var(--win);color:var(--text2);font-size:12px}
+.settings h3{margin:16px 0 8px;font-size:14px}.settings h3:first-child{margin-top:0}.settings .indent{margin-left:22px}
+.bigclock{text-align:center}.bigclock b{display:block;font-size:52px;line-height:1.1}
+.widget .cal{position:static;width:100%;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none}.widget .cal-grid>*{padding:3px 0}
+.sticky{display:block;width:100%;height:150px;resize:none;border:0;border-radius:8px;padding:8px;background:var(--accent-s);color:inherit;font:inherit;outline:0;user-select:text}
+.ex-it.cut{opacity:.45}.ex-it>.fold svg,.ex-it>.fold .own-icon{width:100%;height:100%}.ex-it>.fold .thumb{width:36px;height:22px}.ex-it>.fold .mark{width:55%;height:55%}.list .ex-it>.fold .thumb{width:20px;height:12px}

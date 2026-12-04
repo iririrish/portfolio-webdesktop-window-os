@@ -31,7 +31,7 @@ export default function QuickSettings({ openSettings }: { openSettings: () => vo
       <div className="qs-tiles">
         {toggle("Dark mode", theme === "dark", <IconMoon />, () => setTheme(theme === "dark" ? "light" : "dark"))}
         {document.fullscreenEnabled && toggle("Full screen", full, <IconMaximize />, () => void (full ? document.exitFullscreen() : document.documentElement.requestFullscreen()))}
-        {toggle("Music card", widgets, <IconMusic />, () => setWidgets(!widgets))}
+        {toggle("Widgets", widgets, <IconMusic />, () => setWidgets(!widgets))}
       </div>
       <label className="qs-slider">
         <IconSun />

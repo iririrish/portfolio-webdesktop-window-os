@@ -34,7 +34,7 @@ export const useWM = create<WM>((set) => ({
     if (href) return void window.open(href, "_blank", "noopener,noreferrer");
     set((s) => {
       const n = s.wins.length % 8;
-      const [w, h] = APPS[app.split(":")[0]]?.size ?? [560, 380];
+      const [w, h] = APPS[app.startsWith("folder:") ? "explorer" : app.split(":")[0]]?.size ?? [560, 380];
       const win: Win = { id: `${app}-${Date.now()}`, app, x: 80 + n * 28, y: 30 + n * 28, w, h, min: false, z: s.top + 1 };
       return { top: s.top + 1, wins: [...s.wins, win] };
     });

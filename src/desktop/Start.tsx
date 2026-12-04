@@ -11,7 +11,7 @@ export default function Start({ ids, close }: { ids: string[]; close: () => void
   const mode = useSite((s) => s.mode);
   const [q, setQ] = useState("");
   const launch = (key: string) => { open(key); close(); };
-  const shown = ids.filter((id) => APPS[id].title.toLowerCase().includes(q.trim().toLowerCase()));
+  const shown = ids.filter((id) => !id.startsWith("video-") && APPS[id].title.toLowerCase().includes(q.trim().toLowerCase()));
   const places = [
     ["Desktop", <IconDeviceDesktop key="i" />, () => { minimizeAll(); close(); }],
     ["This PC", <IconDeviceLaptop key="i" />, () => launch("explorer")],
