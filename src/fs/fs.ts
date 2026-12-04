@@ -9,6 +9,9 @@ export type FsNode = {
   mime?: string; size?: number; blob?: Blob; ro?: boolean; created: number;
   url?: string; path?: string; draft?: boolean; // set for Supabase-backed nodes
   link?: string; // a .url website shortcut
+  changed?: boolean; // admin: rename or move waiting for Publish
+  app?: string; // a desktop shortcut shown in File Explorer
+  shell?: boolean; // a desktop folder or shortcut
 };
 // Admin mode writes to Supabase (permanent); public mode writes to this browser only.
 const admin = () => useSite.getState().mode === "admin";
@@ -54,11 +57,13 @@ export function uniq(all: FsNode[], parent: string | null, name: string, self?: 
   return `${b} (${i})${e}`;
 }
 
-// Save a visitor-made file (drawing, photo) into the local root, "This PC"
+// Save a visitor-made file (drawing, photo) into the Pictures folder
 export async function saveFile(name: string, blob: Blob) {
   const all = await loadAll();
-  const f = new File([blob], uniq(all, null, name), { type: blob.type });
-  await put(make(null, f.name, "file", f));
+  const parent = all.find((n) => n.parent === null && n.kind === "folder" && n.name === "Pictures")?.id ?? null;
+  const f = new File([blob], uniq(all, parent, name), { type: blob.type });
+  await put(make(parent, f.name, "file", f));
+  dispatchEvent(new Event("files-changed")); // open File Explorer windows reload
 }
 export function downloadBlob(blob: Blob, name: string) {
   const a = document.createElement("a");

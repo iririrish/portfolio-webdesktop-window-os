@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useState, type ReactNode } from "react";
-import { IconFileCv, IconBrandLinkedin, IconBrandGithub, IconBrandYoutube, IconBrandFacebook, IconFolderFilled, IconWorld, IconBrush, IconCamera, IconPlayerPlay, IconShieldLock, IconNotes, IconSettings, IconBrandSpotify } from "@tabler/icons-react";
+import type { ReactNode } from "react";
+import { IconFileCv, IconBrandLinkedin, IconBrandGithub, IconBrandYoutube, IconBrandFacebook, IconFolderFilled, IconWorld, IconBrush, IconCamera, IconPlayerPlay, IconShieldLock, IconNotes, IconSettings, IconBrandSpotify, IconUserHeart, IconBriefcase } from "@tabler/icons-react";
 import Explorer from "./explorer/Explorer";
 import Paint from "./paint/Paint";
 import Camera from "./camera/Camera";
@@ -14,21 +14,9 @@ import { LINKS } from "@/lib/links";
 import { ICONS } from "@/lib/icons";
 import Notes from "./notes/Notes";
 import { SpotifyPlayer } from "@/widgets/Spotify";
-import { usePrefs } from "@/lib/prefs";
-
-function Settings() {
-  const { theme, setTheme } = usePrefs();
-  return (
-    <div className="pad">
-      <h3>Appearance</h3>
-      {(["light", "dark"] as const).map((t) => (
-        <label key={t}>
-          <input type="radio" checked={theme === t} onChange={() => setTheme(t)} /> {t === "light" ? "Light" : "Dark"}
-        </label>
-      ))}
-    </div>
-  );
-}
+import Settings from "./settings/Settings";
+import About from "./about/About";
+import Projects from "./projects/Projects";
 
 type App = {
   href?: string; title: string; icon: ReactNode; el: ReactNode; size?: [number, number]; adminOnly?: boolean; color?: string };
@@ -41,6 +29,8 @@ const social = (title: string, icon: ReactNode, url: string, color: string): App
 });
 
 const BASE: Record<string, App> = {
+  about: { color: "#ff9cc4", title: "About Me", icon: <IconUserHeart />, el: <About />, size: [480, 440] },
+  projects: { color: "#c9a7ff", title: "Projects", icon: <IconBriefcase />, el: <Projects />, size: [680, 500] },
   resume: { color: "#ffd166", title: "Resume", icon: <IconFileCv />, el: <Resume />, size: [720, 640] },
   linkedin: social("LinkedIn", <IconBrandLinkedin />, LINKS.linkedin, "#5aa9f5"),
   github: social("GitHub", <IconBrandGithub />, LINKS.github, "#e6e6e6"),

@@ -144,6 +144,10 @@ Project → **Settings → Domains** → add your domain and follow the DNS inst
 | Site works but `/admin` says “Supabase isn’t configured” | The two environment variables are missing in Vercel. Add them and redeploy. |
 | Site stopped responding after weeks of no use | Free Supabase projects can pause when unused. Open the Supabase dashboard and restore the project. |
 
+## 5b. Database update
+
+Run `supabase/migrations/0002_pending_changes.sql` once in the SQL Editor (after `0001`).
+
 ## 6. Resume and social links
 
 - **Resume:** in `/admin`, upload a PDF with “resume” or “CV” in its name to Documents, then **Publish**. The newest matching PDF is shown.

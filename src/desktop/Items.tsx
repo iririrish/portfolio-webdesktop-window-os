@@ -68,7 +68,10 @@ export default function Items({ folder }: { folder: string | null }) {
   const openItem = (id: string) => open(isDir(id) ? `folder:${id}` : id);
   const newFolder = () => { const id = addFolder(folder); setSel([id]); setEditing(id); };
   const doCut = (list: string[]) => setCut(list);
-  const paste = (to = folder) => { if (cut.length) { move(cut, to); setSel([]); focusSelf(); } };
+  const paste = (to = folder) => {
+    const mine = cut.filter((id) => folders[id] || APPS[id]);
+    if (mine.length) { move(mine, to); setSel([]); focusSelf(); }
+  };
   const del = (list: string[]) => {
     const targets = list.filter(isDir);
     if (!targets.length) return;

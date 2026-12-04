@@ -3,6 +3,9 @@
 All notable changes to this project. Dates are 2026-12-01 (the scaffold was written in one session).
 
 ## [Unreleased]
+- Added: About Me, Projects, clock/calendar/note widgets, fuller Settings.
+- Changed: desktop folders open in File Explorer; files can be moved with cut/paste or drag; photos and drawings save to Pictures; no padlocks; videos not listed in Start; Websites folder removed.
+- Fixed: admin renames, moves and deletes wait for Publish (needs `0002_pending_changes.sql`).
 - Changed: pink glass colors; social shortcuts open in a new tab again.
 - Added: files in `public/files` appear in File Explorer, including `.url` website shortcuts and folder emblems.
 - Changed: rounded glass look replaces the pixel theme.

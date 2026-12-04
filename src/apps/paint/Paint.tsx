@@ -135,9 +135,9 @@ export default function Paint() {
     ctx().putImageData(img, 0, 0);
   };
   const clear = () => { remember(); white(); };
-  const save = () => blob((b) => saveFile("drawing.png", b).then(() => setMsg("Saved to This PC"), () => setMsg("Couldn't save: storage may be full")));
+  const save = () => blob((b) => saveFile("drawing.png", b).then(() => setMsg("Saved to Pictures"), () => setMsg("Couldn't save: storage may be full")));
   const MENUS: Record<string, () => MenuItem[]> = {
-    File: () => [{ label: "New", run: clear }, { label: "Save to This PC", run: save }, { label: "Export PNG", run: () => blob((b) => downloadBlob(b, "drawing.png")) }],
+    File: () => [{ label: "New", run: clear }, { label: "Save to Pictures", run: save }, { label: "Export PNG", run: () => blob((b) => downloadBlob(b, "drawing.png")) }],
     Edit: () => [{ label: "Undo (Ctrl+Z)", disabled: !past.current.length, run: undo }, { label: "Redo (Ctrl+Y)", disabled: !future.current.length, run: redo }],
     Image: () => [{ label: "Flip horizontal", run: flip }, { label: "Invert colors", run: invert }, { label: "Clear image", run: clear }],
     Colors: () => [{ label: "Edit colors…", run: () => picker.current?.click() }],

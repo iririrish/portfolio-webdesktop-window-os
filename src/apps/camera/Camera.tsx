@@ -49,7 +49,7 @@ export default function Camera() {
         {shot ? (
           <>
             <button className="pill" onClick={() => downloadBlob(shot.blob, "photo.jpg")}>Download</button>
-            <button className="pill" onClick={() => saveFile("photo.jpg", shot.blob).then(() => setMsg("Saved to This PC"), () => setMsg("Couldn't save: storage may be full"))}>Save to This PC</button>
+            <button className="pill" onClick={() => saveFile("photo.jpg", shot.blob).then(() => setMsg("Saved to Pictures"), () => setMsg("Couldn't save: storage may be full"))}>Save to Pictures</button>
             <button className="pill" onClick={() => setShot(null)}>Retake</button>
           </>
         ) : (

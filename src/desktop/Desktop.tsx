@@ -13,7 +13,7 @@ import Start from "./Start";
 import QuickSettings from "./QuickSettings";
 import { useApp } from "./useApp";
 
-const SpotifyWidget = dynamic(() => import("@/widgets/SpotifyWidget"), { ssr: false });
+const Widgets = dynamic(() => import("@/widgets/Widgets"), { ssr: false });
 const Items = dynamic(() => import("./Items"), { ssr: false }); // reads the saved arrangement from the browser
 
 function Clock() {
@@ -34,7 +34,7 @@ function Clock() {
 
 export default function Desktop({ mode, config }: { mode: "public" | "admin"; config: Config }) {
   const { wins, open, minimize, focus, snap, restore } = useWM();
-  const { theme, brightness, widgets } = usePrefs();
+  const { theme, brightness } = usePrefs();
   const appOf = useApp();
   const live = useSite((s) => s.config);
   const ids = Object.keys(APPS).filter((id) => mode === "admin" || !APPS[id].adminOnly);
@@ -45,6 +45,18 @@ export default function Desktop({ mode, config }: { mode: "public" | "admin"; co
 
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   useEffect(() => useSite.getState().init(mode, config), [mode, config]);
+  // Greet first-time visitors with the About Me window.
+  useEffect(() => {
+    if (mode !== "public") return;
+    const t = setTimeout(() => {
+      try {
+        if (localStorage.getItem("seen-about")) return;
+        localStorage.setItem("seen-about", "1");
+      } catch { return; }
+      open("about");
+    }, 400);
+    return () => clearTimeout(t);
+  }, [mode, open]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -70,7 +82,7 @@ export default function Desktop({ mode, config }: { mode: "public" | "admin"; co
       onContextMenu={(e) => { if (!(e.target as HTMLElement).closest("input,textarea,.win")) e.preventDefault(); }}
     >
       <Items folder={null} />
-      <div style={widgets ? undefined : { display: "none" }}><SpotifyWidget /></div>
+      <Widgets />
 
       <div className="wins">
         {wins.map((w) => <Window key={w.id} w={w} active={w.id === active?.id} />)}

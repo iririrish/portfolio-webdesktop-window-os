@@ -3,12 +3,16 @@ import { useEffect, useState } from "react";
 import { sb } from "@/lib/supabase";
 import { useSite } from "@/lib/site";
 import { loadAll } from "@/fs/fs";
+import { countChanges, discardChanges, publishRemote } from "@/fs/remote";
 import { cfg, DEFAULT } from "@/lib/config";
 
 export default function AdminConsole() {
   const { config, setConfig } = useSite();
   const [imgs, setImgs] = useState<{ name: string; url: string }[]>([]);
   const [msg, setMsg] = useState("");
+  const [waiting, setWaiting] = useState(0);
+  const recount = () => countChanges().then(setWaiting);
+  useEffect(() => { recount(); addEventListener("focus", recount); return () => removeEventListener("focus", recount); }, []);
   useEffect(() => {
     loadAll().then((a) => setImgs(a.filter((n) => n.url && n.mime?.startsWith("image/")).map((n) => ({ name: n.name, url: n.url! }))));
   }, []);
@@ -20,10 +24,19 @@ export default function AdminConsole() {
     setConfig(next);
     setMsg("Draft saved. Visitors won’t see it until you publish.");
   };
-  const publish = async () => {
-    const { error } = await sb()!.rpc("publish");
-    setMsg(error ? `Publish failed: ${error.message}` : "Published. The public site updates within a minute.");
+  const attempt = async (f: () => Promise<void>, done: string) => {
+    try {
+      await f();
+      setMsg(done);
+    } catch (e) {
+      setMsg((e as { message?: string }).message ?? "Something went wrong.");
+    }
+    await recount();
+    dispatchEvent(new Event("files-changed"));
   };
+  const publish = () => attempt(publishRemote, "Published. The public site updates within a minute.");
+  const discard = () =>
+    confirm("Undo all waiting renames, moves and deletes?") && attempt(discardChanges, "Waiting changes discarded.");
 
   return (
     <div className="pad">
@@ -34,8 +47,10 @@ export default function AdminConsole() {
       </select>
       <p>Upload images in File Explorer (Pictures), then pick one here.</p>
       <h3>Publish</h3>
-      <p>New files, folders and the draft settings go live together. Renames and deletes in File Explorer apply immediately.</p>
-      <button onClick={publish}>Publish to public site</button>
+      <p>New files, renames, moves, deletes and draft settings all go live when you publish.</p>
+      <p onMouseEnter={recount}>{waiting} rename, move or delete change(s) waiting. <button className="pill" onClick={recount}>Check again</button></p>
+      <button className="pill" onClick={publish}>Publish to public site</button>{" "}
+      <button className="pill" disabled={!waiting} onClick={discard}>Discard waiting changes</button>
       {msg && <p>{msg}</p>}
     </div>
   );

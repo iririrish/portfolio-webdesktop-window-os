@@ -1,7 +1,6 @@
 "use client";
 import { IconFolderFilled } from "@tabler/icons-react";
 import { APPS } from "@/apps/registry";
-import Items from "./Items";
 import Explorer from "@/apps/explorer/Explorer";
 import { useShell } from "./shell";
 
@@ -18,7 +17,7 @@ export function useApp() {
     return {
       title: folders[id]?.name ?? "Folder",
       icon: <IconFolderFilled size={20} color="#f5c542" />,
-      el: folders[id] ? <Items folder={id} /> : <p className="pad">This folder was deleted.</p>,
+      el: folders[id] ? <Explorer start={id} /> : <p className="pad">This folder was deleted.</p>,
     };
   };
 }

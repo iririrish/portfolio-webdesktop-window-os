@@ -17,6 +17,7 @@ type Shell = {
   move: (ids: string[], to: string | null) => void;
   setCut: (ids: string[]) => void;
   setCells: (c: Record<string, Cell>) => void;
+  reset: () => void;
 };
 
 // true if `folder` is `id` or sits inside it
@@ -68,6 +69,7 @@ export const useShell = create<Shell>()(
         }),
       setCut: (cut) => set({ cut }),
       setCells: (cells) => set({ cells }),
+      reset: () => set({ folders: {}, loc: {}, names: {}, cells: {}, cut: [] }),
     }),
     { name: "shell-v1", partialize: ({ folders, loc, names, cells }) => ({ folders, loc, names, cells }) }
   )
