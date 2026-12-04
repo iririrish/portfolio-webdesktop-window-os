@@ -5,6 +5,7 @@ import {
   ArrowUpload24Regular, ArrowDownload24Regular, Delete24Regular, Rename24Regular, ArrowUp24Regular, ArrowLeft24Regular, ArrowRight24Regular, Folder24Filled,
   Grid24Regular, TextBulletListLtr24Regular, LockClosed16Regular,
 } from "@fluentui/react-icons";
+import Menu, { type MenuAt } from "@/desktop/Menu";
 import { loadAll, put, remove, make, uniq, isInside, maxBytes, downloadBlob, type FsNode } from "@/fs/fs";
 
 const iconOf = (n: FsNode) =>
@@ -44,6 +45,7 @@ export default function Explorer() {
   const [sort, setSort] = useState<"name" | "date" | "size">("name");
   const [q, setQ] = useState("");
   const [msg, setMsg] = useState("");
+  const [menu, setMenu] = useState<MenuAt | null>(null);
   const fileIn = useRef<HTMLInputElement>(null);
 
   const refresh = useCallback(async () => setAll(await loadAll()), []);
@@ -94,13 +96,31 @@ export default function Explorer() {
     const t = name.trim();
     if (t && t !== n.name) run(() => put({ ...n, name: uniq(all, n.parent, t, n.id) }));
   };
-  const del = () => {
-    if (!s || s.ro || !confirm(`Delete "${s.name}"?`)) return;
-    run(async () => { await remove(all, s.id); setSel(null); });
+  const del = (n = s) => {
+    if (!n || n.ro || !confirm(`Delete "${n.name}"?`)) return;
+    run(async () => { await remove(all, n.id); setSel(null); });
   };
   const download = async (n: FsNode) => {
     const b = n.blob ?? (n.url ? await (await fetch(n.url)).blob() : null);
     if (b) downloadBlob(b, n.name);
+  };
+  const itemMenu = (n: FsNode, x: number, y: number) => {
+    setSel(n.id);
+    setMenu({ x, y, items: [
+      { label: "Open", run: () => (n.kind === "folder" ? go(n.id) : setSel(n.id)) },
+      { label: "Download", disabled: !n.blob && !n.url, run: () => download(n) },
+      { label: "Rename", disabled: n.ro, run: () => setEditing(n.id) },
+      { label: "Delete", disabled: n.ro, run: () => del(n) },
+    ] });
+  };
+  const folderMenu = (x: number, y: number) => {
+    setSel(null);
+    setMenu({ x, y, items: [
+      { label: "New folder", disabled: ro, run: newFolder },
+      { label: "Upload files", disabled: ro, run: () => fileIn.current?.click() },
+      { label: view === "grid" ? "Details view" : "Icon view", run: () => setView(view === "grid" ? "list" : "grid") },
+      { label: "Refresh", run: refresh },
+    ] });
   };
   const dropProps = (target: FsNode | null) => ({
     onDragOver: (e: DragEvent) => e.preventDefault(),
@@ -139,7 +159,7 @@ export default function Explorer() {
         <button title="Upload" disabled={ro} onClick={() => fileIn.current?.click()}><ArrowUpload24Regular /></button>
         <button title="Rename (F2)" disabled={!s || s.ro} onClick={() => s && setEditing(s.id)}><Rename24Regular /></button>
         <button title="Download" disabled={!s?.blob && !s?.url} onClick={() => s && download(s)}><ArrowDownload24Regular /></button>
-        <button title="Delete" disabled={!s || s.ro} onClick={del}><Delete24Regular /></button>
+        <button title="Delete" disabled={!s || s.ro} onClick={() => del()}><Delete24Regular /></button>
         <button title="Toggle view" onClick={() => setView(view === "grid" ? "list" : "grid")}>
           {view === "grid" ? <TextBulletListLtr24Regular /> : <Grid24Regular />}
         </button>
@@ -163,6 +183,11 @@ export default function Explorer() {
         <div
           className={`ex-list ${view}`}
           onClick={(e) => e.target === e.currentTarget && setSel(null)}
+          onContextMenu={(e) => {
+            if ((e.target as HTMLElement).closest("input,.menu")) return;
+            e.preventDefault();
+            folderMenu(e.clientX, e.clientY);
+          }}
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => { if (e.dataTransfer.files.length && !ro) { e.preventDefault(); upload(e.dataTransfer.files); } }}
         >
@@ -182,6 +207,12 @@ export default function Explorer() {
               onDragStart={(e) => e.dataTransfer.setData("text/plain", n.id)}
               onClick={() => { setSel(n.id); if (n.kind === "folder" && matchMedia("(pointer:coarse)").matches) go(n.id); }}
               onDoubleClick={() => n.kind === "folder" && go(n.id)}
+              onContextMenu={(e) => {
+                if (editing === n.id) return;
+                e.preventDefault();
+                e.stopPropagation();
+                itemMenu(n, e.clientX, e.clientY);
+              }}
               {...(n.kind === "folder" ? dropProps(n) : {})}
             >
               {iconOf(n)}
@@ -211,6 +242,7 @@ export default function Explorer() {
 
         {s?.kind === "file" && <div className="ex-prev"><Preview key={s.id} n={s} /></div>}
       </div>
+      {menu && <Menu at={menu} close={() => setMenu(null)} />}
       <div className="ex-st">{items.length} items{ro && " · read-only"}{msg && ` · ${msg}`}</div>
     </div>
   );
