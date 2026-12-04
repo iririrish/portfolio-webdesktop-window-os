@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { IconFolderFilled } from "@tabler/icons-react";
+import { createPortal } from "react-dom";
+import { IconFolderFilled, IconExternalLink, IconCut, IconCursorText, IconTrash, IconClipboard, IconInfoCircle, IconLayoutGrid, IconArrowsSort, IconRefresh, IconPlus, IconDeviceDesktop, IconBrush, IconMoon } from "@tabler/icons-react";
 import { APPS } from "@/apps/registry";
 import { useWM } from "@/wm/store";
 import { usePrefs } from "@/lib/prefs";
@@ -8,7 +9,7 @@ import { useSite } from "@/lib/site";
 import { useShell, type Cell } from "./shell";
 import Menu, { type MenuAt } from "./Menu";
 
-const W = 94, H = 88;
+const GRID = { small: [78, 72], medium: [94, 88], large: [116, 112] } as const; // cell width, height
 type Box = { x: number; y: number; w: number; h: number };
 
 // The contents of the desktop (folder = null) or of a desktop folder's window.
@@ -16,7 +17,9 @@ export default function Items({ folder }: { folder: string | null }) {
   const { folders, loc, names, cells: saved, cut, addFolder, rename, removeFolder, move, setCut, setCells } = useShell();
   const open = useWM((s) => s.open);
   const mode = useSite((s) => s.mode);
-  const { theme, setTheme } = usePrefs();
+  const { theme, setTheme, iconSize, setIconSize } = usePrefs();
+  const [W, H] = GRID[iconSize];
+  const [info, setInfo] = useState("");
   const desktop = folder === null;
 
   const box = useRef<HTMLDivElement>(null);
@@ -35,7 +38,7 @@ export default function Items({ folder }: { folder: string | null }) {
     const o = new ResizeObserver(() => setSize([Math.max(1, Math.floor(el.clientWidth / W)), Math.max(1, Math.floor(el.clientHeight / H))]));
     o.observe(el);
     return () => o.disconnect();
-  }, []);
+  }, [W, H]);
 
   const isDir = (id: string) => !!folders[id];
   const label = (id: string) => folders[id]?.name ?? names[id] ?? APPS[id]?.title ?? id;
@@ -76,15 +79,20 @@ export default function Items({ folder }: { folder: string | null }) {
     focusSelf();
   };
   const refresh = () => { setSel([]); setBlink(true); setTimeout(() => setBlink(false), 150); };
-  const sortByName = () => {
-    const sorted = [...ids].sort((a, b) => Number(isDir(b)) - Number(isDir(a)) || label(a).localeCompare(label(b)));
+  const kind = (id: string) => (isDir(id) ? "File folder" : id.startsWith("video-") ? "Video shortcut" : "App shortcut");
+  const sortBy = (by: "name" | "type") => {
+    const sorted = [...ids].sort((a, b) => Number(isDir(b)) - Number(isDir(a)) || (by === "type" ? kind(a).localeCompare(kind(b)) : 0) || label(a).localeCompare(label(b)));
     const next = { ...saved };
     sorted.forEach((id, i) => (next[id] = [Math.floor(i / rows), i % rows]));
     setCells(next);
   };
 
   const keys = (e: KeyboardEvent) => {
-    if ((e.target as HTMLElement).tagName === "INPUT" || e.altKey) return;
+    if ((e.target as HTMLElement).tagName === "INPUT") return;
+    if (e.altKey) {
+      if (e.key === "Enter" && sel.length === 1) { e.preventDefault(); setInfo(sel[0]); }
+      return;
+    }
     const ctrl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
     if (ctrl && k === "x" && sel.length) doCut(sel);
     else if (ctrl && k === "v") paste();
@@ -171,25 +179,39 @@ export default function Items({ folder }: { folder: string | null }) {
     const list = sel.includes(id) ? sel : [id];
     setSel(list);
     setDrag(null);
-    setMenu({ x, y, items: [
-      { label: "Open", run: () => openItem(id) },
-      { label: "Cut", run: () => doCut(list) },
-      ...(isDir(id) ? [{ label: "Paste into folder", disabled: !cut.length || cut.includes(id), run: () => paste(id) }] : []),
-      { label: "Rename", disabled: list.length > 1, run: () => setEditing(id) },
-      ...(isDir(id) ? [{ label: "Delete", run: () => del(list) }] : []),
-    ] });
+    setMenu({
+      x, y,
+      quick: [
+        { label: "Cut", icon: <IconCut />, run: () => doCut(list) },
+        { label: "Rename", icon: <IconCursorText />, disabled: list.length > 1, run: () => setEditing(id) },
+        { label: "Delete", icon: <IconTrash />, disabled: !list.some(isDir), run: () => del(list) },
+      ],
+      items: [
+        { label: "Open", icon: <IconExternalLink />, hint: "Enter", run: () => openItem(id) },
+        ...(isDir(id) ? [{ label: "Paste into folder", icon: <IconClipboard />, disabled: !cut.length || cut.includes(id), run: () => paste(id) }] : []),
+        { label: "Properties", icon: <IconInfoCircle />, hint: "Alt+Enter", run: () => setInfo(id) },
+      ],
+    });
   };
   const backgroundMenu = (x: number, y: number) => {
     setSel([]);
     setMenu({ x, y, items: [
-      { label: "Refresh", run: refresh },
-      { label: "New folder", run: newFolder },
-      { label: "Paste", disabled: !cut.length, run: () => paste() },
       ...(desktop ? [
-        { label: "Sort by name", run: sortByName },
-        { label: "Reset icon positions", run: () => setCells({}) },
-        { label: "Personalize", run: () => open("settings") },
-        { label: `Switch to ${theme === "dark" ? "light" : "dark"} mode`, run: () => setTheme(theme === "dark" ? "light" : "dark") },
+        { label: "View", icon: <IconLayoutGrid />, sub: (["large", "medium", "small"] as const).map((v) => (
+          { label: `${v[0].toUpperCase()}${v.slice(1)} icons`, checked: iconSize === v, run: () => setIconSize(v) })) },
+        { label: "Sort by", icon: <IconArrowsSort />, sub: [
+          { label: "Name", run: () => sortBy("name") },
+          { label: "Item type", run: () => sortBy("type") },
+          { label: "Reset positions", run: () => setCells({}) },
+        ] },
+      ] : []),
+      { label: "Refresh", icon: <IconRefresh />, hint: "F5", run: refresh },
+      { label: "Paste", icon: <IconClipboard />, hint: "Ctrl+V", sep: true, disabled: !cut.length, run: () => paste() },
+      { label: "New", icon: <IconPlus />, sub: [{ label: "Folder", icon: <IconFolderFilled />, run: newFolder }] },
+      ...(desktop ? [
+        { label: "Display settings", icon: <IconDeviceDesktop />, sep: true, run: () => open("settings") },
+        { label: "Personalize", icon: <IconBrush />, run: () => open("settings") },
+        { label: `Switch to ${theme === "dark" ? "light" : "dark"} mode`, icon: <IconMoon />, run: () => setTheme(theme === "dark" ? "light" : "dark") },
       ] : []),
     ] });
   };
@@ -202,7 +224,7 @@ export default function Items({ folder }: { folder: string | null }) {
 
   return (
     <div
-      className={desktop ? "items icons" : "items folder-view"}
+      className={desktop ? `items icons size-${iconSize}` : "items folder-view"}
       ref={box}
       tabIndex={-1}
       data-drop={folder ?? ""}
@@ -269,6 +291,16 @@ export default function Items({ folder }: { folder: string | null }) {
       {!desktop && !ids.length && <p className="empty">This folder is empty</p>}
       {band && <div className="band" style={{ left: band.x, top: band.y, width: band.w, height: band.h }} />}
       {menu && <Menu at={menu} close={() => setMenu(null)} />}
+      {info && createPortal(
+        <div className="props glass" role="dialog" aria-label="Properties" onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Escape") { setInfo(""); focusSelf(); } }}>
+          <h3>{label(info)}</h3>
+          <p>Type: {kind(info)}</p>
+          <p>Location: {folder ? label(folder) : "Desktop"}</p>
+          {isDir(info) && <p>Contains: {Object.values(folders).filter((f) => f.parent === info).length + Object.values(loc).filter((v) => v === info).length} items</p>}
+          <button autoFocus className="pill" onClick={() => { setInfo(""); focusSelf(); }}>Close</button>
+        </div>,
+        document.body
+      )}
     </div>
   );
 }

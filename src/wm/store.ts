@@ -11,6 +11,7 @@ type WM = {
   top: number;
   open: (app: string) => void;
   focus: (id: string) => void;
+  minimizeAll: () => void;
   minimize: (id: string) => void;
   close: (id: string) => void;
   move: (id: string, g: Geo) => void;
@@ -31,12 +32,13 @@ export const useWM = create<WM>((set) => ({
   open: (app) => {
     set((s) => {
       const n = s.wins.length % 8;
-      const [w, h] = APPS[app]?.size ?? [560, 380];
+      const [w, h] = APPS[app.split(":")[0]]?.size ?? [560, 380];
       const win: Win = { id: `${app}-${Date.now()}`, app, x: 80 + n * 28, y: 30 + n * 28, w, h, min: false, z: s.top + 1 };
       return { top: s.top + 1, wins: [...s.wins, win] };
     });
   },
   focus: (id) => set((s) => ({ top: s.top + 1, ...upd(id, (w) => ({ ...w, min: false, z: s.top + 1 }))(s) })),
+  minimizeAll: () => set((s) => ({ wins: s.wins.map((w) => ({ ...w, min: true })) })),
   minimize: (id) => set(upd(id, (w) => ({ ...w, min: true }))),
   close: (id) => set((s) => ({ wins: s.wins.filter((w) => w.id !== id) })),
   move: (id, g) => set(upd(id, (w) => ({ ...w, ...g }))),

@@ -5,7 +5,7 @@ import {
   ArrowUpload24Regular, ArrowDownload24Regular, Delete24Regular, Rename24Regular, ArrowUp24Regular, ArrowLeft24Regular, ArrowRight24Regular,
   Grid24Regular, TextBulletListLtr24Regular, LockClosed16Regular,
 } from "@fluentui/react-icons";
-import { IconFolderFilled } from "@tabler/icons-react";
+import { IconFolderFilled, IconExternalLink, IconCursorText, IconDownload, IconTrash, IconLayoutGrid, IconArrowsSort, IconRefresh, IconFolderPlus, IconUpload } from "@tabler/icons-react";
 import Menu, { type MenuAt } from "@/desktop/Menu";
 import { loadAll, put, remove, make, uniq, isInside, maxBytes, downloadBlob, type FsNode } from "@/fs/fs";
 
@@ -36,7 +36,7 @@ function Preview({ n }: { n: FsNode }) {
   return <p className="empty">No preview available</p>;
 }
 
-export default function Explorer() {
+export default function Explorer({ start }: { start?: string } = {}) {
   const [all, setAll] = useState<FsNode[]>([]);
   const [hist, setHist] = useState<{ stack: (string | null)[]; at: number }>({ stack: [null], at: 0 });
   const cwd = hist.stack[hist.at];
@@ -50,7 +50,14 @@ export default function Explorer() {
   const fileIn = useRef<HTMLInputElement>(null);
 
   const refresh = useCallback(async () => setAll(await loadAll()), []);
-  useEffect(() => { refresh(); }, [refresh]);
+  // Opened from Start on a particular folder: jump there once the files have loaded.
+  useEffect(() => {
+    loadAll().then((nodes) => {
+      setAll(nodes);
+      const target = start && nodes.find((n) => n.kind === "folder" && n.parent === null && n.name === start);
+      if (target) setHist({ stack: [null, target.id], at: 1 });
+    });
+  }, [start]);
 
   const byId = (id: string | null) => all.find((n) => n.id === id);
   const here = byId(cwd);
@@ -108,19 +115,25 @@ export default function Explorer() {
   const itemMenu = (n: FsNode, x: number, y: number) => {
     setSel(n.id);
     setMenu({ x, y, items: [
-      { label: "Open", run: () => (n.kind === "folder" ? go(n.id) : setSel(n.id)) },
-      { label: "Download", disabled: !n.blob && !n.url, run: () => download(n) },
-      { label: "Rename", disabled: n.ro, run: () => setEditing(n.id) },
-      { label: "Delete", disabled: n.ro, run: () => del(n) },
+      { label: "Open", icon: <IconExternalLink />, hint: "Enter", run: () => (n.kind === "folder" ? go(n.id) : setSel(n.id)) },
+    ], quick: [
+      { label: "Rename", icon: <IconCursorText />, disabled: n.ro, run: () => setEditing(n.id) },
+      { label: "Download", icon: <IconDownload />, disabled: !n.blob && !n.url, run: () => download(n) },
+      { label: "Delete", icon: <IconTrash />, disabled: n.ro, run: () => del(n) },
     ] });
   };
   const folderMenu = (x: number, y: number) => {
     setSel(null);
     setMenu({ x, y, items: [
-      { label: "New folder", disabled: ro, run: newFolder },
-      { label: "Upload files", disabled: ro, run: () => fileIn.current?.click() },
-      { label: view === "grid" ? "Details view" : "Icon view", run: () => setView(view === "grid" ? "list" : "grid") },
-      { label: "Refresh", run: refresh },
+      { label: "View", icon: <IconLayoutGrid />, sub: [
+        { label: "Icons", checked: view === "grid", run: () => setView("grid") },
+        { label: "Details", checked: view === "list", run: () => setView("list") },
+      ] },
+      { label: "Sort by", icon: <IconArrowsSort />, sub: (["name", "date", "size"] as const).map((k) => (
+        { label: k === "name" ? "Name" : k === "date" ? "Date" : "Size", checked: sort === k, run: () => setSort(k) })) },
+      { label: "Refresh", icon: <IconRefresh />, run: refresh },
+      { label: "New folder", icon: <IconFolderPlus />, sep: true, disabled: ro, run: newFolder },
+      { label: "Upload files", icon: <IconUpload />, disabled: ro, run: () => fileIn.current?.click() },
     ] });
   };
   const dropProps = (target: FsNode | null) => ({
