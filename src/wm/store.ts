@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { APPS } from "@/apps/registry";
 
-export const TASKBAR_H = 48;
+export const TASKBAR_H = 36;
 export type Geo = { x: number; y: number; w: number; h: number };
 export type Win = Geo & { id: string; app: string; min: boolean; z: number; prev?: Geo };
 type Snap = "left" | "right" | "max";

@@ -1,5 +1,5 @@
 :root{--accent:#2F6FD0;--accent-s:#DCEBFA;--base:#F3F3F3;--task:rgba(243,247,252,.72);--win:#fff;--text:#1a1a1a;--text2:#5c6370;--line:#e0e4ea}
-[data-theme=dark]{--accent:#6CA6F0;--accent-s:#1B2F4D;--base:#202020;--task:rgba(32,36,44,.72);--win:#2b2b2b;--text:#fff;--text2:#c5cad3;--line:#3a3f48}
+[data-theme=dark]{--accent:#4CA2E8;--accent-s:#37373d;--base:#202020;--task:rgba(16,16,16,.92);--win:#1f1f1f;--text:#fff;--text2:#a8a8a8;--line:#3d3d3d}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;font:14px "Segoe UI Variable","Segoe UI",system-ui,sans-serif;color:var(--text);user-select:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:default}
@@ -84,3 +84,29 @@ svg{flex:none}
 .pdf-area{flex:1;min-height:0;overflow:auto;padding:12px;background:var(--base);scrollbar-gutter:stable}
 .pdf-area canvas{display:block;margin:0 auto;background:#fff;box-shadow:0 2px 8px #0003}
 @media(max-width:767px){.taskbar{justify-content:flex-start}.tb-c{overflow-x:auto;max-width:calc(100% - 76px)}.tbtn{flex:none}}
+/* Square, compact desktop style */
+.win-in,.start,.ctx,.tb button,.ico,.tbtn,.grid button,.ctx button,.ex-bar button,.ex-side button,.ex-it,.app-bar button,.start input{border-radius:0}
+.icons{display:block;inset:0 0 36px 0;padding:0;margin:6px}
+.ico{position:absolute;width:90px;height:84px;padding:6px 2px;gap:3px;font-size:13px;line-height:1.2;border:1px solid transparent;touch-action:manipulation}
+.ico:hover,.ico:focus-visible{background:#ffffff1f}.ico.sel{background:#ffffff2e;border-color:#ffffff4d}
+.ico-art{display:grid;place-items:center;height:42px;filter:drop-shadow(0 1px 2px #000a)}
+.wins,.shade{inset:0 0 36px 0}
+.tb{height:32px;background:var(--win)}
+.taskbar{height:36px;justify-content:flex-start;backdrop-filter:blur(12px)}
+.tbtn{width:44px;height:35px;flex:none}.tbtn svg{width:20px;height:20px}
+.tb-c{flex:1;min-width:0;gap:1px;overflow:hidden}
+.task{display:flex;align-items:center;gap:8px;height:35px;flex:0 1 180px;min-width:36px;padding:0 10px;border-bottom:2px solid var(--text2)}
+.task svg{width:18px;height:18px}.task span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.task:hover{background:#8882}.task.on{background:#8883;border-color:var(--accent)}
+.tray{position:static;padding:0 8px}.clock{display:flex;gap:8px}.clock div+div{display:none}
+.start{left:0;translate:none;bottom:36px;width:min(420px,100%);height:min(460px,calc(100% - 44px))}
+.folder{color:#f5c542}
+.ex-list.list{padding:0}.ex-list.list>.empty{padding:16px}
+.ex-head,.list .ex-it{display:grid;grid-template-columns:minmax(160px,1fr) 150px 100px 80px;align-items:center;min-width:490px}
+.ex-head{position:sticky;top:0;background:var(--win);border-bottom:1px solid var(--line);color:var(--text2);font-size:12px}
+.ex-head>*{padding:6px 8px;text-align:left;border-right:1px solid var(--line)}
+.list .ex-it{grid-template-columns:36px minmax(124px,1fr) 150px 100px 80px;padding:3px 0;gap:0}
+.list .ex-it>svg{margin-left:8px}.list .ex-it span,.list .ex-it em{width:auto;padding:0 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media(max-width:767px){.tray svg{display:none}.task{flex-basis:40px;padding:0;justify-content:center}.task span{display:none}
+.ex-head,.list .ex-it{min-width:0;grid-template-columns:36px 1fr}.ex-head{display:none}.list .ex-it em{display:none}}
+.ex-it span svg{width:12px;height:12px;margin-left:4px;vertical-align:-1px}
