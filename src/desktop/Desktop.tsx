@@ -8,6 +8,7 @@ import { useSite } from "@/lib/site";
 import type { Config } from "@/lib/config";
 import { APPS } from "@/apps/registry";
 import Window from "./Window";
+import Calendar from "./Calendar";
 
 const Icons = dynamic(() => import("./Icons"), { ssr: false }); // reads saved positions from the browser
 
@@ -33,6 +34,7 @@ export default function Desktop({ mode, config }: { mode: "public" | "admin"; co
   const live = useSite((s) => s.config);
   const ids = Object.keys(APPS).filter((id) => mode === "admin" || !APPS[id].adminOnly);
   const [start, setStart] = useState(false);
+  const [cal, setCal] = useState(false);
   const [q, setQ] = useState("");
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const active = wins.filter((w) => !w.min).sort((a, b) => a.z - b.z).at(-1);
@@ -42,7 +44,7 @@ export default function Desktop({ mode, config }: { mode: "public" | "admin"; co
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { setStart(false); setMenu(null); }
+      if (e.key === "Escape") { setStart(false); setMenu(null); setCal(false); }
       if (!e.ctrlKey || !e.altKey || !active) return;
       const keys: Record<string, () => void> = {
         ArrowLeft: () => snap(active.id, "left"),
@@ -56,7 +58,7 @@ export default function Desktop({ mode, config }: { mode: "public" | "admin"; co
     return () => removeEventListener("keydown", onKey);
   }, [active, snap, restore]);
 
-  const closeAll = () => { setStart(false); setMenu(null); };
+  const closeAll = () => { setStart(false); setMenu(null); setCal(false); };
   const launch = (id: string) => { open(id); closeAll(); };
   const shown = ids.filter((id) => APPS[id].title.toLowerCase().includes(q.toLowerCase()));
 
@@ -65,9 +67,10 @@ export default function Desktop({ mode, config }: { mode: "public" | "admin"; co
       className="desk"
       style={{ backgroundImage: `url("${encodeURI((live ?? config).wallpaper)}")` }}
       onContextMenu={(e) => {
-        if ((e.target as HTMLElement).closest(".win,.taskbar,.start")) return;
+        if ((e.target as HTMLElement).closest(".win,.taskbar,.start,.cal,.ico,.menu")) return;
         e.preventDefault();
         setStart(false);
+        setCal(false);
         setMenu({ x: e.clientX, y: e.clientY });
       }}
     >
@@ -77,7 +80,7 @@ export default function Desktop({ mode, config }: { mode: "public" | "admin"; co
         {wins.map((w) => <Window key={w.id} w={w} active={w.id === active?.id} />)}
       </div>
 
-      {(start || menu) && <div className="shade" onMouseDown={closeAll} onContextMenu={(e) => { e.preventDefault(); closeAll(); }} />}
+      {(start || menu || cal) && <div className="shade" onMouseDown={closeAll} onContextMenu={(e) => { e.preventDefault(); closeAll(); }} />}
 
       {start && (
         <div className="start">
@@ -100,11 +103,13 @@ export default function Desktop({ mode, config }: { mode: "public" | "admin"; co
         </div>
       )}
 
+      {cal && <Calendar />}
+
       <div className="taskbar">
-        <button className={`tbtn${start ? " on" : ""}`} aria-label="Start" onClick={() => { setStart(!start); setMenu(null); setQ(""); }}>
+        <button className={`tbtn${start ? " on" : ""}`} aria-label="Start" onClick={() => { setStart(!start); setCal(false); setMenu(null); setQ(""); }}>
           <span className="logo"><i /><i /><i /><i /></span>
         </button>
-        <button className="tbtn" aria-label="Search" onClick={() => { setStart(true); setMenu(null); setQ(""); }}><Search24Regular /></button>
+        <button className="tbtn" aria-label="Search" onClick={() => { setStart(true); setCal(false); setMenu(null); setQ(""); }}><Search24Regular /></button>
         <div className="tb-c">
           {wins.map((w) => (
             <button
@@ -117,7 +122,9 @@ export default function Desktop({ mode, config }: { mode: "public" | "admin"; co
             </button>
           ))}
         </div>
-        <div className="tray"><Wifi124Regular /><Speaker224Regular /><Battery1024Regular /><Clock /></div>
+        <div className="tray"><Wifi124Regular /><Speaker224Regular /><Battery1024Regular />
+          <button className="clock-btn" aria-label="Calendar" aria-expanded={cal} onClick={() => { setCal(!cal); setStart(false); setMenu(null); }}><Clock /></button>
+         </div>
       </div>
     </div>
   );

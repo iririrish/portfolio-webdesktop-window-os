@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { APPS } from "@/apps/registry";
 import { useWM } from "@/wm/store";
+import Menu, { type MenuAt } from "./Menu";
 
 const W = 94, H = 88, KEY = "icon-cells";
 type Cell = [number, number];
@@ -15,6 +16,7 @@ export default function Icons({ ids }: { ids: string[] }) {
   });
   const [size, setSize] = useState<Cell>([1, 8]); // columns, rows
   const [sel, setSel] = useState("");
+  const [menu, setMenu] = useState<MenuAt | null>(null);
   const [drag, setDrag] = useState<{ id: string; dx: number; dy: number } | null>(null);
   const start = useRef<Cell>([0, 0]);
   const moved = useRef(false);
@@ -41,6 +43,11 @@ export default function Icons({ ids }: { ids: string[] }) {
     do { c = [Math.floor(i / rows), i % rows]; i++; } while (used.has(`${c}`));
     cells[id] = c; used.add(`${c}`);
   }
+
+  const reset = () => {
+    setSaved({});
+    try { localStorage.removeItem(KEY); } catch { /* storage blocked */ }
+  };
 
   const down = (id: string) => (e: PointerEvent) => {
     setSel(id);
@@ -85,12 +92,19 @@ export default function Icons({ ids }: { ids: string[] }) {
           onPointerUp={up}
           onPointerCancel={() => setDrag(null)}
           onDoubleClick={() => open(id)}
+          onContextMenu={(e) => {
+            e.preventDefault();
+            setSel(id);
+            setDrag(null);
+            setMenu({ x: e.clientX, y: e.clientY, items: [{ label: "Open", run: () => open(id) }, { label: "Reset icon positions", run: reset }] });
+          }}
           onClick={(e) => { if (!moved.current && (e.detail === 0 || matchMedia("(pointer:coarse)").matches)) open(id); }}
         >
           <span className="ico-art" style={{ color: APPS[id].color }}>{APPS[id].icon}</span>
           <span>{APPS[id].title}</span>
         </button>
       ))}
+      {menu && <Menu at={menu} close={() => setMenu(null)} />}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 All notable changes to this project. Dates are 2026-12-01 (the scaffold was written in one session).
 
 ## [Unreleased]
+- Added: right-click menus on desktop icons and in File Explorer; calendar popup from the clock.
 - Added: YouTube video shortcuts and player (list in `src/lib/videos.ts`).
 - Added: Paint tool column, color palette, fill, color picker, text, undo/redo.
 - Changed: dark, square, compact desktop style (dark by default); taskbar shows open windows with labels and a search button.
