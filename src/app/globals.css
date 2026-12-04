@@ -1,5 +1,5 @@
-:root{--accent:#0f6cbd;--accent-s:#0f6cbd1f;--base:#eef3f8;--task:#eef5fcb8;--win:#fbfdff;--text:#1b1f24;--text2:#566070;--line:#5a6b8226;--glass:#f3f8fdc4}
-[data-theme=dark]{--accent:#62b4f5;--accent-s:#ffffff1a;--base:#202226;--task:#1c1f26bf;--win:#23262c;--text:#fff;--text2:#adb4bf;--line:#ffffff1f;--glass:#262a33cc}
+:root{--accent:#c13c77;--accent-s:#e4609a26;--base:#ffe8f1;--task:#ffcce2e0;--win:#fff8fb;--text:#4a1f35;--text2:#8a5570;--line:#c2457e33;--glass:#ffd8e9e6}
+[data-theme=dark]{--accent:#ff9cc4;--accent-s:#ff9cc42b;--base:#2e1c28;--task:#3a2131c2;--win:#2a1a25;--text:#ffeef6;--text2:#d3a9bf;--line:#ffb3d12e;--glass:#44263ac9}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;font:14px "Segoe UI Variable","Segoe UI",system-ui,sans-serif;color:var(--text);user-select:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:default}
@@ -224,3 +224,16 @@ svg{flex:none}
 .size-large .ico{width:112px;height:108px;font-size:14px}.size-large .ico .ico-art{height:62px}.size-large .ico .ico-art svg,.size-large .ico .own-icon{width:58px;height:58px}.size-large .ico .thumb{width:84px;height:48px}
 @media(max-width:767px){.start-side{width:52px;padding:6px}.start-side span{display:none}.menu.sub,.menu.sub.flip{position:static;width:auto;box-shadow:none}}
 [data-theme=light] .start .grid button>span:first-child{filter:brightness(.7) saturate(1.2)}
+
+/* Pink glass: windows, Notes, Webcam and widgets */
+.win-in{background:var(--glass);backdrop-filter:blur(28px) saturate(1.7)}
+.tb,.menubar,.status,.pt .pt-tools,.pt .pt-colors{background:var(--accent-s)}
+.note-app .notes{background-color:color-mix(in srgb,var(--win) 55%,transparent)}
+.cam{background:linear-gradient(160deg,var(--accent-s),transparent)}
+.cam-screen{background:#2a1220b3;border:1px solid var(--line)}
+.widget{background:var(--glass)}.widget-bar{color:var(--accent)}
+.logo i{background:var(--accent)}
+.fold{position:relative;display:inline-grid;place-items:center;flex:none;width:24px;height:24px}
+.fold .folder{width:100%;height:100%;color:#f5c542}.fold .mark{position:absolute;right:-2px;bottom:0;width:55%;height:55%;color:var(--accent);background:var(--win);border-radius:3px}
+.ex-it>.fold{width:36px;height:36px}.list .ex-it>.fold{width:20px;height:20px;margin-left:8px}
+.ex-prev audio,.ex-prev video{width:100%}

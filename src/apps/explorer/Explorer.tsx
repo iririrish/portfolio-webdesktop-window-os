@@ -5,19 +5,32 @@ import {
   ArrowUpload24Regular, ArrowDownload24Regular, Delete24Regular, Rename24Regular, ArrowUp24Regular, ArrowLeft24Regular, ArrowRight24Regular,
   Grid24Regular, TextBulletListLtr24Regular, LockClosed16Regular,
 } from "@fluentui/react-icons";
-import { IconFolderFilled, IconExternalLink, IconCursorText, IconDownload, IconTrash, IconLayoutGrid, IconArrowsSort, IconRefresh, IconFolderPlus, IconUpload } from "@tabler/icons-react";
+import { IconFileText, IconMusic, IconPhoto, IconMovie, IconWorld, IconFolderFilled, IconExternalLink, IconCursorText, IconDownload, IconTrash, IconLayoutGrid, IconArrowsSort, IconRefresh, IconFolderPlus, IconUpload } from "@tabler/icons-react";
 import Menu, { type MenuAt } from "@/desktop/Menu";
 import { loadAll, put, remove, make, uniq, isInside, maxBytes, downloadBlob, type FsNode } from "@/fs/fs";
 
+// Special folders carry a small emblem, like Windows.
+const EMBLEM: Record<string, typeof IconWorld> = { Documents: IconFileText, Music: IconMusic, Pictures: IconPhoto, Videos: IconMovie, Websites: IconWorld };
+const folderIcon = (n: FsNode) => {
+  const Mark = n.parent === null ? EMBLEM[n.name] : undefined;
+  return (
+    <span className="fold">
+      <IconFolderFilled className="folder" />
+      {Mark && <Mark className="mark" />}
+    </span>
+  );
+};
+const visit = (url: string) => window.open(url, "_blank", "noopener,noreferrer");
 const iconOf = (n: FsNode) =>
-  n.kind === "folder" ? <IconFolderFilled size={24} className="folder" /> : n.mime?.startsWith("image/") ? <Image24Regular /> :
+  n.kind === "folder" ? folderIcon(n) : n.link ? <IconWorld size={24} /> : n.mime?.startsWith("image/") ? <Image24Regular /> :
   n.mime === "application/pdf" ? <DocumentPdf24Regular /> : <Document24Regular />;
 const fmt = (b = 0) => (b < 1024 ? `${b} B` : b < 1048576 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1048576).toFixed(1)} MB`);
 
 const typeOf = (n: FsNode) =>
-  n.kind === "folder" ? "File folder" : n.name.includes(".") ? `${n.name.split(".").pop()!.toUpperCase()} file` : "File";
+  n.kind === "folder" ? "File folder" : n.link ? "Website shortcut" : n.name.includes(".") ? `${n.name.split(".").pop()!.toUpperCase()} file` : "File";
 
 function Preview({ n }: { n: FsNode }) {
+  const media = n.mime?.split("/")[0];
   const [url, setUrl] = useState("");
   const [text, setText] = useState("");
   const isText = n.mime?.startsWith("text/") || /\.(txt|md|json)$/i.test(n.name);
@@ -30,6 +43,9 @@ function Preview({ n }: { n: FsNode }) {
     setUrl(u);
     return () => URL.revokeObjectURL(u);
   }, [n, isText]);
+  if (n.link) return <p className="empty"><a className="pill" href={n.link} target="_blank" rel="noopener noreferrer">Open website</a></p>;
+  if (media === "audio") return <audio controls src={url} />;
+  if (media === "video") return <video controls src={url} />;
   if (isText) return <pre>{text}</pre>;
   if (n.mime?.startsWith("image/")) return <img src={url} alt={n.name} />;
   if (n.mime === "application/pdf") return <iframe src={url} title={n.name} />;
@@ -115,7 +131,7 @@ export default function Explorer({ start }: { start?: string } = {}) {
   const itemMenu = (n: FsNode, x: number, y: number) => {
     setSel(n.id);
     setMenu({ x, y, items: [
-      { label: "Open", icon: <IconExternalLink />, hint: "Enter", run: () => (n.kind === "folder" ? go(n.id) : setSel(n.id)) },
+      { label: "Open", icon: <IconExternalLink />, hint: "Enter", run: () => (n.kind === "folder" ? go(n.id) : n.link ? visit(n.link) : setSel(n.id)) },
     ], quick: [
       { label: "Rename", icon: <IconCursorText />, disabled: n.ro, run: () => setEditing(n.id) },
       { label: "Download", icon: <IconDownload />, disabled: !n.blob && !n.url, run: () => download(n) },
@@ -157,6 +173,7 @@ export default function Explorer({ start }: { start?: string } = {}) {
         if (e.key === "Delete") del();
         if (e.key === "F2" && s && !s.ro) setEditing(s.id);
         if (e.key === "Enter" && s?.kind === "folder") go(s.id);
+        if (e.key === "Enter" && s?.link) visit(s.link);
       }}
     >
       <div className="ex-bar">
@@ -189,7 +206,7 @@ export default function Explorer({ start }: { start?: string } = {}) {
           <button className={cwd === null ? "sel" : ""} {...dropProps(null)} onClick={() => go(null)}><Folder24Regular />This PC</button>
           {all.filter((n) => n.parent === null && n.kind === "folder").map((n) => (
             <button key={n.id} className={cwd === n.id ? "sel" : ""} {...dropProps(n)} onClick={() => go(n.id)}>
-              <Folder24Regular />{n.name}
+              {folderIcon(n)}{n.name}
             </button>
           ))}
         </nav>
@@ -220,7 +237,7 @@ export default function Explorer({ start }: { start?: string } = {}) {
               draggable={!n.ro && editing !== n.id}
               onDragStart={(e) => e.dataTransfer.setData("text/plain", n.id)}
               onClick={() => { setSel(n.id); if (n.kind === "folder" && matchMedia("(pointer:coarse)").matches) go(n.id); }}
-              onDoubleClick={() => n.kind === "folder" && go(n.id)}
+              onDoubleClick={() => (n.kind === "folder" ? go(n.id) : n.link && visit(n.link))}
               onContextMenu={(e) => {
                 if (editing === n.id) return;
                 e.preventDefault();
