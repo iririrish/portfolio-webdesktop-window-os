@@ -1,5 +1,8 @@
 # Changelog
 
+## Pink widgets
+- Widgets are pink again, about 15% see-through.
+
 ## Clear widgets and About Me picture
 - Widget positions are remembered; widgets are see-through.
 - The shrink button appears only when pointing at a widget.
