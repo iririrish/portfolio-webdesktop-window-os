@@ -6,7 +6,13 @@ import { persist } from "zustand/middleware";
 export type Cell = [number, number];
 type Folder = { name: string; parent: string | null };
 export type Note = { name: string; text: string };
+export const NOTES_FOLDER = "dir-notes";
+const HIDDEN: Record<string, boolean> = { settings: true }; // lives in Start
 type Shell = {
+  hidden: Record<string, boolean>; // apps removed from the desktop
+  setHidden: (id: string, v: boolean) => void;
+  pinned: string[]; // apps pinned to the taskbar
+  togglePin: (id: string) => void;
   notes: Record<string, Note>; // saved notes, shown as desktop icons
   addNote: (text: string) => string;
   editNote: (id: string, text: string) => void;
@@ -34,14 +40,21 @@ const inside = (folders: Record<string, Folder>, id: string, folder: string | nu
 export const useShell = create<Shell>()(
   persist(
     (set, get) => ({
-      folders: {}, loc: {}, names: {}, cells: {}, cut: [], notes: {},
+      folders: {}, loc: {}, names: {}, cells: {}, cut: [], notes: {}, hidden: HIDDEN, pinned: [],
+      setHidden: (id, v) => set((s) => ({ hidden: { ...s.hidden, [id]: v } })),
+      togglePin: (id) => set((s) => ({ pinned: s.pinned.includes(id) ? s.pinned.filter((p) => p !== id) : [...s.pinned, id] })),
       addNote: (text) => {
         const id = `note-${crypto.randomUUID()}`;
         const base = text.trim().split("\n")[0].slice(0, 30) || "Note";
         const taken = new Set(Object.values(get().notes).map((n) => n.name));
         let name = base;
         for (let i = 2; taken.has(name); i++) name = `${base} (${i})`;
-        set((s) => ({ notes: { ...s.notes, [id]: { name, text } } }));
+        // Saved notes go into a "My Notes" folder on the desktop.
+        set((s) => ({
+          notes: { ...s.notes, [id]: { name, text } },
+          folders: s.folders[NOTES_FOLDER] ? s.folders : { ...s.folders, [NOTES_FOLDER]: { name: "My Notes", parent: null } },
+          loc: { ...s.loc, [id]: NOTES_FOLDER },
+        }));
         return id;
       },
       editNote: (id, text) => set((s) => (s.notes[id] ? { notes: { ...s.notes, [id]: { ...s.notes[id], text } } } : s)),
@@ -93,8 +106,22 @@ export const useShell = create<Shell>()(
         }),
       setCut: (cut) => set({ cut }),
       setCells: (cells) => set({ cells }),
-      reset: () => set({ folders: {}, loc: {}, names: {}, cells: {}, cut: [] }),
+      reset: () => set({ folders: {}, loc: {}, names: {}, cells: {}, cut: [], hidden: HIDDEN, pinned: [] }),
     }),
-    { name: "shell-v1", partialize: ({ folders, loc, names, cells, notes }) => ({ folders, loc, names, cells, notes }) }
+    {
+      name: "shell-v1",
+      version: 1,
+      // Version 0: notes sat loose on the desktop and Settings had an icon.
+      migrate: (old) => {
+        const s = old as Shell;
+        const loose = Object.keys(s.notes ?? {}).filter((id) => !s.loc?.[id]);
+        if (loose.length) {
+          s.folders = { ...s.folders, [NOTES_FOLDER]: { name: "My Notes", parent: null } };
+          s.loc = { ...s.loc, ...Object.fromEntries(loose.map((id) => [id, NOTES_FOLDER])) };
+        }
+        return { ...s, hidden: HIDDEN, pinned: [] };
+      },
+      partialize: ({ folders, loc, names, cells, notes, hidden, pinned }) => ({ folders, loc, names, cells, notes, hidden, pinned }),
+    }
   )
 );

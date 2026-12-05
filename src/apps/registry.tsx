@@ -36,7 +36,7 @@ const BASE: Record<string, App> = {
   facebook: social("Facebook", <IconBrandFacebook />, LINKS.facebook, "#7c9cff"),
   explorer: { color: "#f5c542", title: "File Explorer", icon: <IconFolderFilled />, el: <Explorer />, size: [760, 480] },
   paint: { color: "#f78c6b", title: "Paint", icon: <IconBrush />, el: <Paint />, size: [840, 600] },
-  camera: { color: "#c9d1d9", title: "Webcam", icon: <IconCamera />, el: <Camera />, size: [520, 480] },
+  camera: { color: "#c9d1d9", title: "Webcam", icon: <IconCamera />, el: <Camera />, size: [620, 540] },
   media: { color: "#ff9f1c", title: "Media Player", icon: <IconPlayerPlay />, el: <Media />, size: [560, 420] },
   admin: { color: "#80ed99", title: "Admin Console", icon: <IconShieldLock />, el: <AdminConsole />, size: [520, 400], adminOnly: true },
   notes: { color: "#ffe066", title: "Notes", icon: <IconNotes />, el: <Notes /> },

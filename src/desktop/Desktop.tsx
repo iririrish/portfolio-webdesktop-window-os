@@ -11,9 +11,9 @@ import Window from "./Window";
 import Calendar from "./Calendar";
 import Start from "./Start";
 import QuickSettings from "./QuickSettings";
-import { useApp } from "./useApp";
 
 const Widgets = dynamic(() => import("@/widgets/Widgets"), { ssr: false });
+const Tasks = dynamic(() => import("./Tasks"), { ssr: false });
 const Items = dynamic(() => import("./Items"), { ssr: false }); // reads the saved arrangement from the browser
 
 // Both pictures are handed to CSS, which picks one by screen orientation.
@@ -39,9 +39,8 @@ function Clock() {
 }
 
 export default function Desktop({ mode, config }: { mode: "public" | "admin"; config: Config }) {
-  const { wins, open, minimize, focus, snap, restore } = useWM();
+  const { wins, open, snap, restore } = useWM();
   const { theme, brightness } = usePrefs();
-  const appOf = useApp();
   const live = useSite((s) => s.config);
   const ids = Object.keys(APPS).filter((id) => mode === "admin" || !APPS[id].adminOnly);
   const [start, setStart] = useState(false);
@@ -107,19 +106,8 @@ export default function Desktop({ mode, config }: { mode: "public" | "admin"; co
         <button className={`tbtn${start ? " on" : ""}`} aria-label="Start" onClick={() => { setStart(!start); setCal(false); setQuick(false); }}>
           <span className="logo"><i /><i /><i /><i /></span>
         </button>
-        <button className="tbtn" aria-label="Search" onClick={() => { setStart(true); setCal(false); setQuick(false); }}><Search24Regular /></button>
-        <div className="tb-c">
-          {wins.map((w) => (
-            <button
-              key={w.id}
-              title={appOf(w.app).title}
-              className={`task${active?.id === w.id ? " on" : ""}`}
-              onClick={() => (active?.id === w.id ? minimize(w.id) : focus(w.id))}
-            >
-              {appOf(w.app).icon}<span>{appOf(w.app).title}</span>
-            </button>
-          ))}
-        </div>
+        <button className="tbtn search" aria-label="Search" onClick={() => { setStart(true); setCal(false); setQuick(false); }}><Search24Regular /><span>Search</span></button>
+        <Tasks active={active?.id} />
         <div className="tray">
           <button className="tray-btn" aria-label="Quick settings" aria-expanded={quick} onClick={() => { setQuick(!quick); setStart(false); setCal(false); }}>
             <Wifi124Regular /><Speaker224Regular /><Battery1024Regular />

@@ -1,10 +1,11 @@
 "use client";
+import { IconArrowsMinimize, IconArrowsMaximize } from "@tabler/icons-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Rnd } from "react-rnd";
 import Calendar from "@/desktop/Calendar";
 import { useShell } from "@/desktop/shell";
 import { useWM } from "@/wm/store";
-import { usePrefs } from "@/lib/prefs";
+import { usePrefs, WIDGETS } from "@/lib/prefs";
 import { SpotifyPlayer } from "./Spotify";
 
 const two = (n: number) => String(n).padStart(2, "0");
@@ -20,7 +21,7 @@ function FlipClock() {
   );
 }
 
-// A little list of notes. Each saved note also appears as an icon on the desktop.
+// A little list of notes. Each saved note also appears as an icon in My Notes.
 function NoteList() {
   const notes = useShell((s) => s.notes);
   const addNote = useShell((s) => s.addNote);
@@ -38,19 +39,34 @@ function NoteList() {
         </form>
         <ul>
           {list.map(([id, n]) => <li key={id}><button onClick={() => open(id)}>{n.text || n.name}</button></li>)}
-          {!list.length && <li className="hint">Saved notes show here and on the desktop.</li>}
+          {!list.length && <li className="hint">Saved notes show here and in My Notes.</li>}
         </ul>
       </div>
     </div>
   );
 }
 
-// A draggable card. Hidden cards stay mounted, so music keeps playing.
+// A draggable card that can be shrunk. Hidden cards stay mounted, so music keeps playing.
 function Card({ id, x, y, w, children }: { id: string; x: number; y: number; w: number; children: ReactNode }) {
   const show = usePrefs((s) => s.widgets && s.shown[id] !== false);
+  const small = usePrefs((s) => !!s.small[id]);
+  const toggle = usePrefs((s) => s.toggleSmall);
+  const [pos, setPos] = useState({ x: Math.max(0, x), y });
   return (
-    <Rnd className={`widget w-${id}`} style={show ? undefined : { display: "none" }} default={{ x: Math.max(0, x), y, width: w, height: "auto" }} bounds="parent" enableResizing={false} cancel="button,input,iframe">
-      {children}
+    <Rnd
+      className={`widget w-${id}${small ? " small" : ""}`}
+      style={show ? undefined : { display: "none" }}
+      position={pos}
+      onDragStop={(_, d) => setPos({ x: d.x, y: d.y })}
+      size={{ width: small ? Math.round(w * 0.7) : w, height: "auto" }}
+      bounds="parent"
+      enableResizing={false}
+      cancel="button,input,iframe"
+    >
+      <button className="w-size" aria-label={`${small ? "Enlarge" : "Shrink"} ${WIDGETS[id]}`} onClick={() => toggle(id)}>
+        {small ? <IconArrowsMaximize size={13} /> : <IconArrowsMinimize size={13} />}
+      </button>
+      <div className="w-body">{children}</div>
     </Rnd>
   );
 }

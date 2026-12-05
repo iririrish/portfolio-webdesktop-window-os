@@ -72,13 +72,13 @@ export default function Explorer({ start }: { start?: string } = {}) {
     const desk: FsNode[] = [{ id: "desktop", parent: null, name: "Desktop", kind: "folder", ro: true, created: 0 }];
     for (const [id, f] of Object.entries(shell.folders)) desk.push({ id, parent: dir(f.parent), name: f.name, kind: "folder", shell: true, created: 0 });
     for (const [id, app] of Object.entries(APPS)) {
-      if (app.adminOnly && mode !== "admin") continue;
+      if ((app.adminOnly && mode !== "admin") || shell.hidden[id]) continue;
       desk.push({ id, app: id, shell: true, parent: dir(shell.loc[id] ?? null), name: shell.names[id] ?? app.title, kind: "file", created: 0 });
     }
     for (const [id, note] of Object.entries(shell.notes))
       desk.push({ id, app: id, shell: true, parent: dir(shell.loc[id] ?? null), name: note.name, kind: "file", created: 0 });
     return [...desk, ...kept];
-  }, [files, shell.notes, shell.folders, shell.loc, shell.names, mode]);
+  }, [files, shell.hidden, shell.notes, shell.folders, shell.loc, shell.names, mode]);
   const [hist, setHist] = useState<{ stack: (string | null)[]; at: number }>({ stack: [null], at: 0 });
   const cwd = hist.stack[hist.at];
   const [sel, setSel] = useState<string | null>(null);
