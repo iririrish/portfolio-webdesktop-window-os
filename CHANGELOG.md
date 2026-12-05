@@ -1,5 +1,11 @@
 # Changelog
 
+## Clear widgets and About Me picture
+- Widget positions are remembered; widgets are see-through.
+- The shrink button appears only when pointing at a widget.
+- Bigger desktop icons.
+- About Me is a picture, uploaded in the Admin Console.
+
 ## Photo booth and taskbar
 - Webcam redesigned as a photo booth with 4 filters and 4 effects.
 - Apps can be removed from the desktop and pinned to the taskbar.

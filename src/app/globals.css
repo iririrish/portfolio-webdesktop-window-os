@@ -229,7 +229,6 @@ svg{flex:none}
 .ex-it>.fold{width:36px;height:36px}.list .ex-it>.fold{width:20px;height:20px;margin-left:8px}
 .ex-prev audio,.ex-prev video{width:100%}
 .row{display:flex;flex-wrap:wrap;gap:8px}
-.about{text-align:center}.about img{width:96px;height:96px;object-fit:cover;border-radius:50%}.about ul{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:0;list-style:none}.about li{padding:3px 10px;border-radius:12px;background:var(--accent-s)}.about .row{justify-content:center}
 .projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;align-content:start}
 .projects article{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--accent-s)}.projects h3{margin:8px 0 4px}.projects p{margin:0 0 8px}
 .projects img,.noimg{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px}.noimg{display:grid;place-items:center;background:var(--win);color:var(--text2);font-size:12px}
@@ -313,7 +312,31 @@ svg{flex:none}
 .ico,.grid button,.task,.tb-c .tbtn{-webkit-touch-callout:none;user-select:none}
 
 /* Shrinkable widgets */
-.w-size{position:absolute;z-index:1;top:-6px;right:-6px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--win);color:var(--accent);opacity:.75}
-.w-size:hover,.w-size:focus-visible{opacity:1}
+.w-size{position:absolute;z-index:1;top:-6px;right:-6px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--win);color:var(--accent);opacity:0;transform:scale(.6);transition:opacity .2s,transform .2s}
+.widget:hover .w-size,.w-size:focus-visible{opacity:1;transform:none}
+
 .widget.small{padding:8px;border-radius:16px}.widget.small .w-body{zoom:.68}
 [data-theme=light] .tb-c .tbtn svg{filter:brightness(.7) saturate(1.2)}
+
+/* Bigger desktop icons (replaces the earlier sizes) */
+.size-small .ico{width:90px;height:84px;font-size:13px}.size-small .ico .ico-art{height:42px}.size-small .ico .ico-art svg,.size-small .ico .own-icon{width:40px;height:40px}.size-small .ico .thumb{width:42px;height:42px}
+.size-medium .ico{width:108px;height:104px;font-size:14px}.size-medium .ico .ico-art{height:58px}.size-medium .ico .ico-art svg,.size-medium .ico .own-icon{width:54px;height:54px}.size-medium .ico .thumb{width:56px;height:56px}
+.size-large .ico{width:130px;height:130px;font-size:15px}.size-large .ico .ico-art{height:80px}.size-large .ico .ico-art svg,.size-large .ico .own-icon{width:74px;height:74px}.size-large .ico .thumb{width:76px;height:76px}
+
+/* Clear widgets */
+.widget,.widget.small{background:#ffffff1f;border:1px solid #ffffff59;box-shadow:none;backdrop-filter:blur(6px);color:#fff;text-shadow:0 1px 3px #0009}
+.widget.w-calendar{background:#e4609a33}
+.widget.w-music{background:#ffffff1f}
+.flip,.notelist-side,.notelist-side b{color:#fff}
+.flip b{background:#ffffffb3;text-shadow:none}
+.notelist input{color:var(--text);text-shadow:none;background:#ffffffcc}.notelist input::placeholder{color:#8a5570}
+[data-theme=dark] .notelist input{color:#4a1f35}
+.notelist li{border-color:#ffffff80}.notelist .hint{color:#fff}
+.notelist form button{text-shadow:none;background:var(--accent);color:#fff}
+.widget .cal-grid .now{text-shadow:none}
+
+/* About Me picture */
+.about{display:flex;flex-direction:column;height:100%;gap:8px;padding:8px}
+.about img{flex:1;min-height:0;width:100%;object-fit:contain}
+.about .row{justify-content:center}
+.about-prev{display:block;max-width:100%;max-height:140px;margin-bottom:8px;border-radius:8px}

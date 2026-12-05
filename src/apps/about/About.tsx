@@ -1,17 +1,16 @@
 "use client";
-import { ABOUT } from "@/lib/about";
+import { ABOUT_SAMPLE } from "@/lib/config";
+import { useSite } from "@/lib/site";
 import { useWM } from "@/wm/store";
 
+// One picture, uploaded in the Admin Console.
 export default function About() {
   const open = useWM((s) => s.open);
+  const picture = useSite((s) => s.config?.about) ?? ABOUT_SAMPLE;
   return (
-    <div className="pad about">
+    <div className="about">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {ABOUT.photo && <img src={ABOUT.photo} alt={ABOUT.name} />}
-      <h3>{ABOUT.name}</h3>
-      <b>{ABOUT.headline}</b>
-      <p>{ABOUT.intro}</p>
-      <ul>{ABOUT.skills.map((s) => <li key={s}>{s}</li>)}</ul>
+      <img key={picture} src={picture} alt="About me" onError={(e) => { if (!e.currentTarget.src.endsWith(ABOUT_SAMPLE)) e.currentTarget.src = ABOUT_SAMPLE; }} />
       <div className="row">
         <button className="pill" onClick={() => open("resume")}>Resume</button>
         <button className="pill" onClick={() => open("projects")}>Projects</button>
