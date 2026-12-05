@@ -20,12 +20,12 @@ export default function Notes({ id }: { id?: string }) {
   return (
     <div className="col note-app">
       <div className="menubar">
-        {!id && <button disabled={!text.trim()} onClick={save}>Save to Desktop</button>}
+        {!id && <button disabled={!text.trim()} onClick={save}>Save to My Notes</button>}
         <button disabled={!text} onClick={() => downloadBlob(new Blob([text], { type: "text/plain" }), `${note?.name ?? "note"}.txt`)}>Download</button>
         <button disabled={!text} onClick={() => confirm("Erase the text?") && write("")}>Erase</button>
       </div>
       <textarea className="notes" aria-label="Note" value={text} onChange={(e) => write(e.target.value)} placeholder="Dear diary…" />
-      <div className="status"><span>♥ {id ? "Saved on your desktop" : "Draft"}</span><span>{words} {words === 1 ? "word" : "words"}</span></div>
+      <div className="status"><span>♥ {id ? "Saved in My Notes" : "Draft"}</span><span>{words} {words === 1 ? "word" : "words"}</span></div>
     </div>
   );
 }

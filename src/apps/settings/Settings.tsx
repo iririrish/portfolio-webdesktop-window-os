@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { usePrefs, WIDGETS } from "@/lib/prefs";
 import { useShell } from "@/desktop/shell";
+import { useSite } from "@/lib/site";
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return <div className="set-row"><span>{label}</span>{children}</div>;
@@ -24,6 +25,7 @@ function Choice<T extends string>({ value, options, set }: { value: T; options: 
 
 export default function Settings() {
   const { theme, setTheme, iconSize, setIconSize, widgets, setWidgets, shown, toggleShown, brightness, setBrightness } = usePrefs();
+  const admin = useSite((s) => s.mode === "admin");
   return (
     <div className="settings">
       <h3>Appearance</h3>
@@ -39,12 +41,14 @@ export default function Settings() {
           <Switch key={id} label={name} disabled={!widgets} checked={shown[id] !== false} onChange={() => toggleShown(id)} />
         ))}
       </section>
-      <h3>Desktop</h3>
-      <section>
-        <Row label="Icon positions, folders and names">
-          <button className="pill" onClick={() => confirm("Reset icon positions, folders and shortcut names on this browser? Notes are kept.") && useShell.getState().reset()}>Reset</button>
-        </Row>
-      </section>
+      {admin && (<>
+        <h3>Desktop</h3>
+        <section>
+          <Row label="Icon positions, folders and names">
+            <button className="pill" onClick={() => confirm("Reset icon positions, folders and shortcut names on this browser? Notes are kept.") && useShell.getState().reset()}>Reset</button>
+          </Row>
+        </section>
+      </>)}
       <p>These settings are saved in this browser only.</p>
     </div>
   );

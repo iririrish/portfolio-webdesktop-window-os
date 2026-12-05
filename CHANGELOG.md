@@ -1,5 +1,12 @@
 # Changelog
 
+## Photo booth and taskbar
+- Webcam redesigned as a photo booth with 4 filters and 4 effects.
+- Apps can be removed from the desktop and pinned to the taskbar.
+- Settings moved to Start; layout reset is admin only.
+- Saved notes go into a My Notes folder.
+- Widgets can be shrunk; scrollbars are thin.
+
 ## Pink widgets and desktop notes
 - Removed the Browser app, Spotify app and Music folder (the music widget stays).
 - Notes can be saved to the desktop, from the Notes app or the Notes widget.

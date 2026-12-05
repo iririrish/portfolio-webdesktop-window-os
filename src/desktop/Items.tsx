@@ -1,20 +1,21 @@
 "use client";
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
-import { IconFolderFilled, IconExternalLink, IconCut, IconCursorText, IconTrash, IconClipboard, IconInfoCircle, IconLayoutGrid, IconArrowsSort, IconRefresh, IconPlus, IconDeviceDesktop, IconBrush, IconMoon, IconNote } from "@tabler/icons-react";
+import { IconFolderFilled, IconExternalLink, IconCut, IconCursorText, IconTrash, IconClipboard, IconInfoCircle, IconLayoutGrid, IconArrowsSort, IconRefresh, IconPlus, IconDeviceDesktop, IconBrush, IconMoon, IconNote, IconPin, IconPinnedOff, IconEyeOff } from "@tabler/icons-react";
 import { APPS } from "@/apps/registry";
 import { useWM } from "@/wm/store";
 import { usePrefs } from "@/lib/prefs";
 import { useSite } from "@/lib/site";
 import { useShell, type Cell } from "./shell";
 import Menu, { type MenuAt } from "./Menu";
+import { hold, held } from "./press";
 
 const GRID = { small: [78, 72], medium: [94, 88], large: [116, 112] } as const; // cell width, height
 type Box = { x: number; y: number; w: number; h: number };
 
 // The contents of the desktop (folder = null) or of a desktop folder's window.
 export default function Items({ folder }: { folder: string | null }) {
-  const { folders, notes, removeNote, loc, names, cells: saved, cut, addFolder, rename, removeFolder, move, setCut, setCells } = useShell();
+  const { hidden, setHidden, pinned, togglePin, folders, notes, removeNote, loc, names, cells: saved, cut, addFolder, rename, removeFolder, move, setCut, setCells } = useShell();
   const open = useWM((s) => s.open);
   const mode = useSite((s) => s.mode);
   const { theme, setTheme, iconSize, setIconSize } = usePrefs();
@@ -42,7 +43,7 @@ export default function Items({ folder }: { folder: string | null }) {
 
   const isDir = (id: string) => !!folders[id];
   const label = (id: string) => folders[id]?.name ?? notes[id]?.name ?? names[id] ?? APPS[id]?.title ?? id;
-  const apps = [...Object.keys(APPS), ...Object.keys(notes)].filter((id) => (mode === "admin" || !APPS[id]?.adminOnly) && ((loc[id] && folders[loc[id]] ? loc[id] : null) === folder));
+  const apps = [...Object.keys(APPS), ...Object.keys(notes)].filter((id) => (mode === "admin" || !APPS[id]?.adminOnly) && !hidden[id] && ((loc[id] && folders[loc[id]] ? loc[id] : null) === folder));
   const dirs = Object.keys(folders).filter((id) => folders[id].parent === folder);
   const ids = desktop ? [...apps, ...dirs] : [...dirs, ...apps];
 
@@ -114,6 +115,7 @@ export default function Items({ folder }: { folder: string | null }) {
     e.stopPropagation();
     moved.current = false;
     if (editing === id) return;
+    hold(e, (x, y) => itemMenu(id, x, y));
     let next = sel;
     if (e.ctrlKey || e.metaKey) next = sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id];
     else if (!sel.includes(id)) next = [id];
@@ -193,6 +195,12 @@ export default function Items({ folder }: { folder: string | null }) {
       items: [
         { label: "Open", icon: <IconExternalLink />, hint: "Enter", run: () => openItem(id) },
         ...(isDir(id) ? [{ label: "Paste into folder", icon: <IconClipboard />, disabled: !cut.length || cut.includes(id), run: () => paste(id) }] : []),
+        ...(APPS[id] ? [
+          pinned.includes(id)
+            ? { label: "Unpin from taskbar", icon: <IconPinnedOff />, run: () => togglePin(id) }
+            : { label: "Pin to taskbar", icon: <IconPin />, run: () => togglePin(id) },
+          { label: "Remove from desktop", icon: <IconEyeOff />, run: () => list.filter((i) => APPS[i]).forEach((i) => setHidden(i, true)) },
+        ] : []),
         { label: "Properties", icon: <IconInfoCircle />, hint: "Alt+Enter", run: () => setInfo(id) },
       ],
     });
@@ -265,7 +273,7 @@ export default function Items({ folder }: { folder: string | null }) {
             onPointerUp={dragEnd}
             onPointerCancel={() => setDrag(null)}
             onDoubleClick={() => editing !== id && openItem(id)}
-            onClick={() => { if (!moved.current && editing !== id && matchMedia("(pointer:coarse)").matches) openItem(id); }}
+            onClick={() => { if (!held && !moved.current && editing !== id && matchMedia("(pointer:coarse)").matches) openItem(id); }}
             onKeyDown={(e) => { if (e.key === "Enter" && editing !== id) openItem(id); }}
             onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); itemMenu(id, e.clientX, e.clientY); }}
           >
