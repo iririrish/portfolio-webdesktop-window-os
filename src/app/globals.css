@@ -333,3 +333,17 @@ svg{flex:none}
 .about img{flex:1;min-height:0;width:100%;object-fit:contain}
 .about .row{justify-content:center}
 .about-prev{display:block;max-width:100%;max-height:140px;margin-bottom:8px;border-radius:8px}
+
+/* File Explorer: readable icons and rows (the name padding was squashing the icons) */
+.ex-it{font-size:14px}
+.list .ex-it{grid-template-columns:44px minmax(124px,1fr) 150px 100px 80px;min-height:40px}
+.ex-head{grid-template-columns:minmax(168px,1fr) 150px 100px 80px}
+.list .ex-it>.fold{width:28px;height:28px;margin-left:8px;padding:0;overflow:visible}
+.list .ex-it>.fold svg,.list .ex-it>.fold .own-icon,.list .ex-it>svg{width:28px;height:28px}
+.list .ex-it>.fold .thumb{width:28px;height:28px;border-radius:6px}.list .ex-it>.fold .mark{width:55%;height:55%}
+.ex-list.grid,.ex-list:not(.list){grid-template-columns:repeat(auto-fill,108px)}
+.ex-list:not(.list) .ex-it>.fold,.ex-list:not(.list) .ex-it>svg{width:56px;height:56px}
+.ex-list:not(.list) .ex-it>.fold>svg,.ex-list:not(.list) .ex-it>.fold>.own-icon,.ex-list:not(.list) .ex-it>.fold>.thumb{width:56px;height:56px}
+.ex-list:not(.list) .ex-it>.fold>.mark{width:55%;height:55%}
+.ex-side{width:170px}.ex-side .fold{width:28px;height:28px}
+@media(max-width:767px){.list .ex-it{grid-template-columns:44px 1fr}}
