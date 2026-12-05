@@ -6,7 +6,7 @@ import { APPS } from "@/apps/registry";
 import { useWM } from "@/wm/store";
 import { usePrefs } from "@/lib/prefs";
 import { useSite } from "@/lib/site";
-import { useShell, type Cell } from "./shell";
+import { useShell, isHidden, type Cell } from "./shell";
 import Menu, { type MenuAt } from "./Menu";
 import { hold, held } from "./press";
 
@@ -47,7 +47,7 @@ export default function Items({ folder }: { folder: string | null }) {
   const locked = (id: string) => mode !== "admin" && !!APPS[id];
   const home = (id: string) => (!locked(id) && loc[id] && folders[loc[id]] ? loc[id] : null);
   const label = (id: string) => folders[id]?.name ?? notes[id]?.name ?? names[id] ?? APPS[id]?.title ?? id;
-  const apps = [...Object.keys(APPS), ...Object.keys(notes)].filter((id) => (mode === "admin" || !APPS[id]?.adminOnly) && !hidden[id] && home(id) === folder);
+  const apps = [...Object.keys(APPS), ...Object.keys(notes)].filter((id) => (mode === "admin" || !APPS[id]?.adminOnly) && !isHidden(hidden, id, mode === "admin") && home(id) === folder);
   const dirs = Object.keys(folders).filter((id) => folders[id].parent === folder);
   const ids = desktop ? [...apps, ...dirs] : [...dirs, ...apps];
 
@@ -209,7 +209,7 @@ export default function Items({ folder }: { folder: string | null }) {
           pinned.includes(id)
             ? { label: "Unpin from taskbar", icon: <IconPinnedOff />, run: () => togglePin(id) }
             : { label: "Pin to taskbar", icon: <IconPin />, run: () => togglePin(id) },
-          { label: "Remove from desktop", icon: <IconEyeOff />, run: () => list.filter((i) => APPS[i]).forEach((i) => setHidden(i, true)) },
+          ...(mode === "admin" ? [{ label: "Remove from desktop", icon: <IconEyeOff />, run: () => list.filter((i) => APPS[i]).forEach((i) => setHidden(i, true)) }] : []),
         ] : []),
         { label: "Properties", icon: <IconInfoCircle />, hint: "Alt+Enter", run: () => setInfo(id) },
       ],

@@ -8,6 +8,8 @@ type Folder = { name: string; parent: string | null };
 export type Note = { name: string; text: string };
 export const NOTES_FOLDER = "dir-notes";
 const HIDDEN: Record<string, boolean> = { settings: true }; // lives in Start
+// Only the admin can take apps off the desktop; visitors always see all of them (Settings lives in Start).
+export const isHidden = (hidden: Record<string, boolean>, id: string, admin: boolean) => (admin ? !!hidden[id] : !!HIDDEN[id]);
 type Shell = {
   hidden: Record<string, boolean>; // apps removed from the desktop
   setHidden: (id: string, v: boolean) => void;

@@ -7,7 +7,7 @@ import {
 } from "@fluentui/react-icons";
 import { IconDeviceDesktop, IconNote, IconCut, IconClipboard, IconFileText, IconPhoto, IconMovie, IconWorld, IconFolderFilled, IconExternalLink, IconCursorText, IconDownload, IconTrash, IconLayoutGrid, IconArrowsSort, IconRefresh, IconFolderPlus, IconUpload } from "@tabler/icons-react";
 import Menu, { type MenuAt } from "@/desktop/Menu";
-import { useShell } from "@/desktop/shell";
+import { useShell, isHidden } from "@/desktop/shell";
 import { APPS } from "@/apps/registry";
 import { useWM } from "@/wm/store";
 import { useSite } from "@/lib/site";
@@ -72,7 +72,7 @@ export default function Explorer({ start }: { start?: string } = {}) {
     const desk: FsNode[] = [{ id: "desktop", parent: null, name: "Desktop", kind: "folder", ro: true, created: 0 }];
     for (const [id, f] of Object.entries(shell.folders)) desk.push({ id, parent: dir(f.parent), name: f.name, kind: "folder", shell: true, created: 0 });
     for (const [id, app] of Object.entries(APPS)) {
-      if ((app.adminOnly && mode !== "admin") || shell.hidden[id]) continue;
+      if ((app.adminOnly && mode !== "admin") || isHidden(shell.hidden, id, mode === "admin")) continue;
       desk.push({ id, app: id, shell: true, parent: dir(mode === "admin" ? shell.loc[id] ?? null : null), name: shell.names[id] ?? app.title, kind: "file", created: 0 });
     }
     for (const [id, note] of Object.entries(shell.notes))
