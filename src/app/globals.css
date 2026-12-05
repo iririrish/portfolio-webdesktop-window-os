@@ -347,3 +347,6 @@ svg{flex:none}
 .ex-list:not(.list) .ex-it>.fold>.mark{width:55%;height:55%}
 .ex-side{width:170px}.ex-side .fold{width:28px;height:28px}
 @media(max-width:767px){.list .ex-it{grid-template-columns:44px 1fr}}
+
+.sync-btn{display:flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:14px;background:var(--accent);color:var(--win);font-size:12px}.sync-btn:disabled{opacity:.6}
+.tray .sync-btn svg{display:block;width:16px;height:16px}

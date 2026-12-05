@@ -15,11 +15,12 @@ type Box = { x: number; y: number; w: number; h: number };
 
 // The contents of the desktop (folder = null) or of a desktop folder's window.
 export default function Items({ folder }: { folder: string | null }) {
-  const { hidden, setHidden, pinned, togglePin, folders, notes, removeNote, loc, names, cells: saved, cut, addFolder, rename, removeFolder, move, setCut, setCells } = useShell();
+  const { shared, hidden, setHidden, pinned, togglePin, folders, notes, removeNote, loc, names, cells: saved, cut, addFolder, rename, removeFolder, move, setCut, setCells } = useShell();
   const open = useWM((s) => s.open);
   const mode = useSite((s) => s.mode);
   const { theme, setTheme, iconSize: chosen, setIconSize } = usePrefs();
-  const iconSize = mode === "admin" ? chosen : "medium"; // visitors always get medium
+  const published = useSite((s) => s.config?.layout?.iconSize);
+  const iconSize = mode === "admin" ? chosen : published ?? "medium"; // visitors get the admin's choice
   const [W, H] = GRID[iconSize];
   const [info, setInfo] = useState("");
   const desktop = folder === null;
@@ -43,11 +44,11 @@ export default function Items({ folder }: { folder: string | null }) {
   }, [W, H]);
 
   const isDir = (id: string) => !!folders[id];
-  // Visitors can't move apps; they can still arrange their own folders and notes.
-  const locked = (id: string) => mode !== "admin" && !!APPS[id];
-  const home = (id: string) => (!locked(id) && loc[id] && folders[loc[id]] ? loc[id] : null);
+  // Visitors can't move apps or the admin's folders; they can still arrange their own folders and notes.
+  const locked = (id: string) => mode !== "admin" && (!!APPS[id] || shared.includes(id));
+  const home = (id: string) => (loc[id] && folders[loc[id]] ? loc[id] : null);
   const label = (id: string) => folders[id]?.name ?? notes[id]?.name ?? names[id] ?? APPS[id]?.title ?? id;
-  const apps = [...Object.keys(APPS), ...Object.keys(notes)].filter((id) => (mode === "admin" || !APPS[id]?.adminOnly) && !isHidden(hidden, id, mode === "admin") && home(id) === folder);
+  const apps = [...Object.keys(APPS), ...Object.keys(notes)].filter((id) => (mode === "admin" || !APPS[id]?.adminOnly) && !isHidden(hidden, id) && home(id) === folder);
   const dirs = Object.keys(folders).filter((id) => folders[id].parent === folder);
   const ids = desktop ? [...apps, ...dirs] : [...dirs, ...apps];
 
@@ -56,14 +57,9 @@ export default function Items({ folder }: { folder: string | null }) {
   const cells: Record<string, Cell> = {};
   if (desktop) {
     const used = new Set<string>();
-    // locked apps take their places first, so nothing of the visitor's can push them around
-    let n = 0;
-    for (const id of ids.filter(locked)) {
-      const c: Cell = [Math.floor(n / rows), n % rows]; n++;
-      cells[id] = c; used.add(`${c}`);
-    }
-    for (const id of ids.filter((x) => !locked(x))) {
-      const c = locked(id) ? undefined : saved[id];
+    // locked items take their saved places first, so nothing of the visitor's can push them around
+    for (const id of [...ids.filter(locked), ...ids.filter((x) => !locked(x))]) {
+      const c = saved[id];
       if (c && c[0] < cols && c[1] < rows && !used.has(`${c}`)) { cells[id] = c; used.add(`${c}`); }
     }
     let i = 0;
@@ -83,7 +79,7 @@ export default function Items({ folder }: { folder: string | null }) {
     const mine = cut.filter((id) => !locked(id) && (folders[id] || notes[id] || APPS[id]));
     if (mine.length) { move(mine, to); setSel([]); focusSelf(); }
   };
-  const removable = (id: string) => isDir(id) || !!notes[id];
+  const removable = (id: string) => !locked(id) && (isDir(id) || !!notes[id]);
   const del = (list: string[]) => {
     const targets = list.filter(removable);
     if (!targets.length) return;
@@ -112,7 +108,7 @@ export default function Items({ folder }: { folder: string | null }) {
     if (ctrl && k === "x" && sel.length) doCut(sel);
     else if (ctrl && k === "v") paste();
     else if (ctrl && k === "a") setSel(ids);
-    else if (e.key === "F2" && sel.length === 1) setEditing(sel[0]);
+    else if (e.key === "F2" && sel.length === 1 && !locked(sel[0])) setEditing(sel[0]);
     else if (e.key === "Delete") del(sel);
     else if (e.key === "F5") refresh();
     else if (e.key === "Escape") { setSel([]); setCut([]); return; }
@@ -199,7 +195,7 @@ export default function Items({ folder }: { folder: string | null }) {
       x, y,
       quick: [
         { label: "Cut", icon: <IconCut />, disabled: list.every(locked), run: () => doCut(list) },
-        { label: "Rename", icon: <IconCursorText />, disabled: list.length > 1, run: () => setEditing(id) },
+        { label: "Rename", icon: <IconCursorText />, disabled: list.length > 1 || locked(id), run: () => setEditing(id) },
         { label: "Delete", icon: <IconTrash />, disabled: !list.some(removable), run: () => del(list) },
       ],
       items: [

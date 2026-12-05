@@ -70,15 +70,15 @@ export default function Explorer({ start }: { start?: string } = {}) {
     // a file whose desktop folder was deleted goes back to This PC
     const kept = files.map((n) => (n.parent?.startsWith("dir-") && !shell.folders[n.parent] && !real.has(n.parent) ? { ...n, parent: null } : n));
     const desk: FsNode[] = [{ id: "desktop", parent: null, name: "Desktop", kind: "folder", ro: true, created: 0 }];
-    for (const [id, f] of Object.entries(shell.folders)) desk.push({ id, parent: dir(f.parent), name: f.name, kind: "folder", shell: true, created: 0 });
+    for (const [id, f] of Object.entries(shell.folders)) desk.push({ id, parent: dir(f.parent), name: f.name, kind: "folder", shell: true, ro: mode !== "admin" && shell.shared.includes(id), created: 0 });
     for (const [id, app] of Object.entries(APPS)) {
-      if ((app.adminOnly && mode !== "admin") || isHidden(shell.hidden, id, mode === "admin")) continue;
-      desk.push({ id, app: id, shell: true, parent: dir(mode === "admin" ? shell.loc[id] ?? null : null), name: shell.names[id] ?? app.title, kind: "file", created: 0 });
+      if ((app.adminOnly && mode !== "admin") || isHidden(shell.hidden, id)) continue;
+      desk.push({ id, app: id, shell: true, parent: dir(shell.loc[id] ?? null), ro: mode !== "admin", name: shell.names[id] ?? app.title, kind: "file", created: 0 });
     }
     for (const [id, note] of Object.entries(shell.notes))
       desk.push({ id, app: id, shell: true, parent: dir(shell.loc[id] ?? null), name: note.name, kind: "file", created: 0 });
     return [...desk, ...kept];
-  }, [files, shell.hidden, shell.notes, shell.folders, shell.loc, shell.names, mode]);
+  }, [files, shell.shared, shell.hidden, shell.notes, shell.folders, shell.loc, shell.names, mode]);
   const [hist, setHist] = useState<{ stack: (string | null)[]; at: number }>({ stack: [null], at: 0 });
   const cwd = hist.stack[hist.at];
   const [sel, setSel] = useState<string | null>(null);
@@ -188,7 +188,7 @@ export default function Explorer({ start }: { start?: string } = {}) {
     run(() => put({ ...n, parent: to, name: uniq(all, to, n.name, n.id) }));
   };
   const paste = (to = cwd) => { setMsg(""); shell.cut.forEach((id) => moveTo(id, to)); };
-  const lockedApp = (n: FsNode) => mode !== "admin" && !!n.app && !!APPS[n.app];
+  const lockedApp = (n: FsNode) => mode !== "admin" && ((!!n.app && !!APPS[n.app]) || shell.shared.includes(n.id));
   const canCut = (n: FsNode) => n.id !== "desktop" && !lockedApp(n) && (n.shell || !n.ro);
   const cutItem = (n: FsNode) => canCut(n) && shell.setCut([n.id]);
   const activate = (n: FsNode) => (n.kind === "folder" ? go(n.id) : n.app ? openApp(n.app) : n.link ? visit(n.link) : setSel(n.id));

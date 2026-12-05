@@ -14,6 +14,7 @@ import QuickSettings from "./QuickSettings";
 
 const Widgets = dynamic(() => import("@/widgets/Widgets"), { ssr: false });
 const Tasks = dynamic(() => import("./Tasks"), { ssr: false });
+const SyncButton = dynamic(() => import("./SyncButton"), { ssr: false });
 const Items = dynamic(() => import("./Items"), { ssr: false }); // reads the saved arrangement from the browser
 
 // Both pictures are handed to CSS, which picks one by screen orientation.
@@ -49,7 +50,10 @@ export default function Desktop({ mode, config }: { mode: "public" | "admin"; co
   const active = wins.filter((w) => !w.min).sort((a, b) => a.z - b.z).at(-1);
 
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
-  useEffect(() => useSite.getState().init(mode, config), [mode, config]);
+  useEffect(() => {
+    useSite.getState().init(mode, config);
+    if (mode === "public") import("./shell").then((m) => m.useShell.getState().applyPublished(config.layout));
+  }, [mode, config]);
   // Greet first-time visitors with the About Me window.
   useEffect(() => {
     if (mode !== "public") return;
@@ -109,6 +113,7 @@ export default function Desktop({ mode, config }: { mode: "public" | "admin"; co
         <button className="tbtn search" aria-label="Search" onClick={() => { setStart(true); setCal(false); setQuick(false); }}><Search24Regular /><span>Search</span></button>
         <Tasks active={active?.id} />
         <div className="tray">
+          {mode === "admin" && <SyncButton />}
           <button className="tray-btn" aria-label="Quick settings" aria-expanded={quick} onClick={() => { setQuick(!quick); setStart(false); setCal(false); }}>
             <Wifi124Regular /><Speaker224Regular /><Battery1024Regular />
           </button>

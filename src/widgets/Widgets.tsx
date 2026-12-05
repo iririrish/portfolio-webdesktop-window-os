@@ -5,6 +5,7 @@ import { Rnd } from "react-rnd";
 import Calendar from "@/desktop/Calendar";
 import { useShell } from "@/desktop/shell";
 import { useWM } from "@/wm/store";
+import { useSite } from "@/lib/site";
 import { usePrefs, WIDGETS } from "@/lib/prefs";
 import { SpotifyPlayer } from "./Spotify";
 
@@ -49,11 +50,14 @@ function NoteList() {
 // A draggable card that can be shrunk. Hidden cards stay mounted, so music keeps playing.
 function Card({ id, x, y, w, children }: { id: string; x: number; y: number; w: number; children: ReactNode }) {
   const show = usePrefs((s) => s.widgets && s.shown[id] !== false);
-  const small = usePrefs((s) => !!s.small[id]);
+  const layout = useSite((s) => (s.mode === "public" ? s.config?.layout : undefined));
+  const own = usePrefs((s) => s.small[id]);
+  const small = own ?? layout?.small[id] ?? false;
   const toggle = usePrefs((s) => s.toggleSmall);
   // Where you drop a card is remembered, separately for landscape and portrait.
   const key = `${innerHeight > innerWidth ? "portrait" : "landscape"}-${id}`;
-  const saved = usePrefs((s) => s.places[key]);
+  const mine = usePrefs((s) => s.places[key]);
+  const saved = mine ?? layout?.places[key];
   const setPlace = usePrefs((s) => s.setPlace);
   const width = small ? Math.round(w * 0.7) : w;
   const pos = {
@@ -71,7 +75,7 @@ function Card({ id, x, y, w, children }: { id: string; x: number; y: number; w: 
       enableResizing={false}
       cancel="button,input,iframe"
     >
-      <button className="w-size" aria-label={`${small ? "Enlarge" : "Shrink"} ${WIDGETS[id]}`} onClick={() => toggle(id)}>
+      <button className="w-size" aria-label={`${small ? "Enlarge" : "Shrink"} ${WIDGETS[id]}`} onClick={() => toggle(id, small)}>
         {small ? <IconArrowsMaximize size={13} /> : <IconArrowsMinimize size={13} />}
       </button>
       <div className="w-body">{children}</div>

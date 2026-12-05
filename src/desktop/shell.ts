@@ -1,5 +1,6 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { persist, createJSONStorage } from "zustand/middleware";
+import { EMPTY, type Layout } from "@/lib/layout";
 
 // The visitor's own arrangement of desktop shortcuts and folders, saved in this browser only.
 // "Items" are app ids or folder ids. A folder id of null means the desktop itself.
@@ -8,9 +9,12 @@ type Folder = { name: string; parent: string | null };
 export type Note = { name: string; text: string };
 export const NOTES_FOLDER = "dir-notes";
 const HIDDEN: Record<string, boolean> = { settings: true }; // lives in Start
-// Only the admin can take apps off the desktop; visitors always see all of them (Settings lives in Start).
-export const isHidden = (hidden: Record<string, boolean>, id: string, admin: boolean) => (admin ? !!hidden[id] : !!HIDDEN[id]);
+export const isHidden = (hidden: Record<string, boolean>, id: string) => !!hidden[id] || !!HIDDEN[id];
+// The admin desktop has its own storage, so visiting the public page doesn't overwrite unsynced changes.
+const ADMIN = typeof location !== "undefined" && location.pathname.startsWith("/admin");
 type Shell = {
+  shared: string[]; // folders published by the admin; visitors cannot change them
+  applyPublished: (l: Layout | undefined) => void;
   hidden: Record<string, boolean>; // apps removed from the desktop
   setHidden: (id: string, v: boolean) => void;
   pinned: string[]; // apps pinned to the taskbar
@@ -42,7 +46,20 @@ const inside = (folders: Record<string, Folder>, id: string, folder: string | nu
 export const useShell = create<Shell>()(
   persist(
     (set, get) => ({
-      folders: {}, loc: {}, names: {}, cells: {}, cut: [], notes: {}, hidden: HIDDEN, pinned: [],
+      folders: {}, loc: {}, names: {}, cells: {}, cut: [], notes: {}, hidden: HIDDEN, pinned: [], shared: [],
+      // Visitors: apps and the admin's folders follow the published layout; their own folders and notes stay.
+      applyPublished: (layout) =>
+        set((s) => {
+          const l = layout ?? EMPTY;
+          const own = (id: string) => id.startsWith("note-") || (id.startsWith("dir-") && !s.shared.includes(id) && !l.folders[id]);
+          const keep = <T>(o: Record<string, T>) => Object.fromEntries(Object.entries(o).filter(([id]) => own(id)));
+          const folders = { ...keep(s.folders), ...l.folders };
+          for (const [id, f] of Object.entries(folders)) if (f.parent && !folders[f.parent]) folders[id] = { ...f, parent: null };
+          return {
+            folders, loc: { ...keep(s.loc), ...l.loc }, cells: { ...keep(s.cells), ...l.cells },
+            names: l.names, hidden: { ...HIDDEN, ...l.hidden }, shared: Object.keys(l.folders),
+          };
+        }),
       setHidden: (id, v) => set((s) => ({ hidden: { ...s.hidden, [id]: v } })),
       togglePin: (id) => set((s) => ({ pinned: s.pinned.includes(id) ? s.pinned.filter((p) => p !== id) : [...s.pinned, id] })),
       addNote: (text) => {
@@ -111,7 +128,13 @@ export const useShell = create<Shell>()(
       reset: () => set({ folders: {}, loc: {}, names: {}, cells: {}, cut: [], hidden: HIDDEN, pinned: [] }),
     }),
     {
-      name: "shell-v1",
+      name: ADMIN ? "shell-admin" : "shell-v1",
+      storage: createJSONStorage(() => ({
+        // the first admin visit starts from the arrangement already in this browser
+        getItem: (k) => localStorage.getItem(k) ?? (ADMIN ? localStorage.getItem("shell-v1") : null),
+        setItem: (k, v) => localStorage.setItem(k, v),
+        removeItem: (k) => localStorage.removeItem(k),
+      })),
       version: 1,
       // Version 0: notes sat loose on the desktop and Settings had an icon.
       migrate: (old) => {
@@ -123,7 +146,7 @@ export const useShell = create<Shell>()(
         }
         return { ...s, hidden: HIDDEN, pinned: [] };
       },
-      partialize: ({ folders, loc, names, cells, notes, hidden, pinned }) => ({ folders, loc, names, cells, notes, hidden, pinned }),
+      partialize: ({ folders, loc, names, cells, notes, hidden, pinned, shared }) => ({ folders, loc, names, cells, notes, hidden, pinned, shared }),
     }
   )
 );

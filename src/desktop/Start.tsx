@@ -18,7 +18,7 @@ export default function Start({ ids, close }: { ids: string[]; close: () => void
   const launch = (key: string) => { open(key); close(); };
   const search = q.trim().toLowerCase();
   // Videos stay on the desktop; they are listed here only once removed from it. Settings is in the side bar.
-  const shown = ids.filter((id) => id !== "settings" && (!id.startsWith("video-") || isHidden(hidden, id, mode === "admin")) && APPS[id].title.toLowerCase().includes(search));
+  const shown = ids.filter((id) => id !== "settings" && (!id.startsWith("video-") || isHidden(hidden, id)) && APPS[id].title.toLowerCase().includes(search));
   const places = [
     ["Desktop", <IconDeviceDesktop key="i" />, () => { minimizeAll(); close(); }],
     ["This PC", <IconDeviceLaptop key="i" />, () => launch("explorer")],
