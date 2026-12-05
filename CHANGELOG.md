@@ -1,5 +1,11 @@
 # Changelog
 
+## Sync for two admins
+- A Sync button in /admin combines both people's desktop changes; Publish shows them to visitors.
+
+## Apps stay in place
+- Visitors can't move or remove app icons.
+
 ## Icon size is admin only
 - Visitors always see medium icons.
 

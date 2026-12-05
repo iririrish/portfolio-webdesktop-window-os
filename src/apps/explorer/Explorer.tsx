@@ -7,7 +7,7 @@ import {
 } from "@fluentui/react-icons";
 import { IconDeviceDesktop, IconNote, IconCut, IconClipboard, IconFileText, IconPhoto, IconMovie, IconWorld, IconFolderFilled, IconExternalLink, IconCursorText, IconDownload, IconTrash, IconLayoutGrid, IconArrowsSort, IconRefresh, IconFolderPlus, IconUpload } from "@tabler/icons-react";
 import Menu, { type MenuAt } from "@/desktop/Menu";
-import { useShell } from "@/desktop/shell";
+import { useShell, isHidden } from "@/desktop/shell";
 import { APPS } from "@/apps/registry";
 import { useWM } from "@/wm/store";
 import { useSite } from "@/lib/site";
@@ -70,15 +70,15 @@ export default function Explorer({ start }: { start?: string } = {}) {
     // a file whose desktop folder was deleted goes back to This PC
     const kept = files.map((n) => (n.parent?.startsWith("dir-") && !shell.folders[n.parent] && !real.has(n.parent) ? { ...n, parent: null } : n));
     const desk: FsNode[] = [{ id: "desktop", parent: null, name: "Desktop", kind: "folder", ro: true, created: 0 }];
-    for (const [id, f] of Object.entries(shell.folders)) desk.push({ id, parent: dir(f.parent), name: f.name, kind: "folder", shell: true, created: 0 });
+    for (const [id, f] of Object.entries(shell.folders)) desk.push({ id, parent: dir(f.parent), name: f.name, kind: "folder", shell: true, ro: mode !== "admin" && shell.shared.includes(id), created: 0 });
     for (const [id, app] of Object.entries(APPS)) {
-      if ((app.adminOnly && mode !== "admin") || shell.hidden[id]) continue;
-      desk.push({ id, app: id, shell: true, parent: dir(shell.loc[id] ?? null), name: shell.names[id] ?? app.title, kind: "file", created: 0 });
+      if ((app.adminOnly && mode !== "admin") || isHidden(shell.hidden, id)) continue;
+      desk.push({ id, app: id, shell: true, parent: dir(shell.loc[id] ?? null), ro: mode !== "admin", name: shell.names[id] ?? app.title, kind: "file", created: 0 });
     }
     for (const [id, note] of Object.entries(shell.notes))
       desk.push({ id, app: id, shell: true, parent: dir(shell.loc[id] ?? null), name: note.name, kind: "file", created: 0 });
     return [...desk, ...kept];
-  }, [files, shell.hidden, shell.notes, shell.folders, shell.loc, shell.names, mode]);
+  }, [files, shell.shared, shell.hidden, shell.notes, shell.folders, shell.loc, shell.names, mode]);
   const [hist, setHist] = useState<{ stack: (string | null)[]; at: number }>({ stack: [null], at: 0 });
   const cwd = hist.stack[hist.at];
   const [sel, setSel] = useState<string | null>(null);
@@ -176,6 +176,7 @@ export default function Explorer({ start }: { start?: string } = {}) {
   const moveTo = (id: string, to: string | null) => {
     const n = byId(id), target = byId(to);
     if (!n || n.parent === to || (to && (!target || target.app || isInside(all, n.id, to)))) return;
+    if (lockedApp(n)) return;
     if (n.shell) {
       if (!onDesktop(to)) return setMsg("Desktop shortcuts and folders can only move within Desktop.");
       shell.move([n.id], to === "desktop" ? null : to);
@@ -187,7 +188,8 @@ export default function Explorer({ start }: { start?: string } = {}) {
     run(() => put({ ...n, parent: to, name: uniq(all, to, n.name, n.id) }));
   };
   const paste = (to = cwd) => { setMsg(""); shell.cut.forEach((id) => moveTo(id, to)); };
-  const canCut = (n: FsNode) => n.id !== "desktop" && (n.shell || !n.ro);
+  const lockedApp = (n: FsNode) => mode !== "admin" && ((!!n.app && !!APPS[n.app]) || shell.shared.includes(n.id));
+  const canCut = (n: FsNode) => n.id !== "desktop" && !lockedApp(n) && (n.shell || !n.ro);
   const cutItem = (n: FsNode) => canCut(n) && shell.setCut([n.id]);
   const activate = (n: FsNode) => (n.kind === "folder" ? go(n.id) : n.app ? openApp(n.app) : n.link ? visit(n.link) : setSel(n.id));
   const itemMenu = (n: FsNode, x: number, y: number) => {

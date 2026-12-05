@@ -4,7 +4,7 @@ import { IconDeviceDesktop, IconDeviceLaptop, IconFileText, IconPhoto, IconMovie
 import { APPS } from "@/apps/registry";
 import { useWM } from "@/wm/store";
 import { useSite } from "@/lib/site";
-import { useShell } from "./shell";
+import { useShell, isHidden } from "./shell";
 import Menu, { type MenuAt } from "./Menu";
 import { hold, held } from "./press";
 
@@ -18,7 +18,7 @@ export default function Start({ ids, close }: { ids: string[]; close: () => void
   const launch = (key: string) => { open(key); close(); };
   const search = q.trim().toLowerCase();
   // Videos stay on the desktop; they are listed here only once removed from it. Settings is in the side bar.
-  const shown = ids.filter((id) => id !== "settings" && (!id.startsWith("video-") || hidden[id]) && APPS[id].title.toLowerCase().includes(search));
+  const shown = ids.filter((id) => id !== "settings" && (!id.startsWith("video-") || isHidden(hidden, id)) && APPS[id].title.toLowerCase().includes(search));
   const places = [
     ["Desktop", <IconDeviceDesktop key="i" />, () => { minimizeAll(); close(); }],
     ["This PC", <IconDeviceLaptop key="i" />, () => launch("explorer")],
@@ -34,9 +34,9 @@ export default function Start({ ids, close }: { ids: string[]; close: () => void
       pinned.includes(id)
         ? { label: "Unpin from taskbar", icon: <IconPinnedOff />, run: () => togglePin(id) }
         : { label: "Pin to taskbar", icon: <IconPin />, run: () => togglePin(id) },
-      hidden[id]
+      ...(mode !== "admin" ? [] : [hidden[id]
         ? { label: "Add to desktop", icon: <IconEye />, run: () => setHidden(id, false) }
-        : { label: "Remove from desktop", icon: <IconEyeOff />, run: () => setHidden(id, true) },
+        : { label: "Remove from desktop", icon: <IconEyeOff />, run: () => setHidden(id, true) }]),
     ] });
 
   return (

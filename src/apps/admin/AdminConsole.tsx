@@ -18,8 +18,11 @@ export default function AdminConsole() {
   }, []);
 
   const saveDraft = async (change: Partial<Config>) => {
-    const next = cfg({ ...(config ?? DEFAULT), ...change });
-    const { error } = await sb()!.from("desktop_config").update({ config: next }).eq("status", "draft");
+    // start from the latest draft, so the other person's changes aren't overwritten
+    const latest = await sb()!.from("desktop_config").select("config").eq("status", "draft").single();
+    if (latest.error) return setMsg(`Save failed: ${latest.error.message}`);
+    const next = cfg({ ...cfg(latest.data.config), ...change });
+    const { error } = await sb()!.from("desktop_config").update({ config: next, updated_at: new Date().toISOString() }).eq("status", "draft");
     if (error) return setMsg(`Save failed: ${error.message}`);
     setConfig(next);
     setMsg("Draft saved. Visitors won’t see it until you publish.");
@@ -78,7 +81,7 @@ export default function AdminConsole() {
       <img className="about-prev" src={config?.about ?? ABOUT_SAMPLE} alt="Current About Me" />
       <input type="file" accept="image/*" aria-label="Upload About Me picture" onChange={(e) => { uploadAbout(e.target.files?.[0]); e.target.value = ""; }} />
       <h3>Publish</h3>
-      <p>New files, renames, moves, deletes and draft settings all go live when you publish.</p>
+      <p>New files, renames, moves, deletes and draft settings all go live when you publish. For the desktop layout, press Sync on the taskbar first.</p>
       <p onMouseEnter={recount}>{waiting} rename, move or delete change(s) waiting. <button className="pill" onClick={recount}>Check again</button></p>
       <button className="pill" onClick={publish}>Publish to public site</button>{" "}
       <button className="pill" disabled={!waiting} onClick={discard}>Discard waiting changes</button>
