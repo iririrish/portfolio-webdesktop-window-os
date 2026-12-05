@@ -1,5 +1,8 @@
 # Changelog
 
+## Apps stay in place
+- Visitors can't move app icons.
+
 ## Icon size is admin only
 - Visitors always see medium icons.
 

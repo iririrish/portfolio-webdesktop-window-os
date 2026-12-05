@@ -43,8 +43,11 @@ export default function Items({ folder }: { folder: string | null }) {
   }, [W, H]);
 
   const isDir = (id: string) => !!folders[id];
+  // Visitors can't move apps; they can still arrange their own folders and notes.
+  const locked = (id: string) => mode !== "admin" && !!APPS[id];
+  const home = (id: string) => (!locked(id) && loc[id] && folders[loc[id]] ? loc[id] : null);
   const label = (id: string) => folders[id]?.name ?? notes[id]?.name ?? names[id] ?? APPS[id]?.title ?? id;
-  const apps = [...Object.keys(APPS), ...Object.keys(notes)].filter((id) => (mode === "admin" || !APPS[id]?.adminOnly) && !hidden[id] && ((loc[id] && folders[loc[id]] ? loc[id] : null) === folder));
+  const apps = [...Object.keys(APPS), ...Object.keys(notes)].filter((id) => (mode === "admin" || !APPS[id]?.adminOnly) && !hidden[id] && home(id) === folder);
   const dirs = Object.keys(folders).filter((id) => folders[id].parent === folder);
   const ids = desktop ? [...apps, ...dirs] : [...dirs, ...apps];
 
@@ -53,8 +56,14 @@ export default function Items({ folder }: { folder: string | null }) {
   const cells: Record<string, Cell> = {};
   if (desktop) {
     const used = new Set<string>();
-    for (const id of ids) {
-      const c = saved[id];
+    // locked apps take their places first, so nothing of the visitor's can push them around
+    let n = 0;
+    for (const id of ids.filter(locked)) {
+      const c: Cell = [Math.floor(n / rows), n % rows]; n++;
+      cells[id] = c; used.add(`${c}`);
+    }
+    for (const id of ids.filter((x) => !locked(x))) {
+      const c = locked(id) ? undefined : saved[id];
       if (c && c[0] < cols && c[1] < rows && !used.has(`${c}`)) { cells[id] = c; used.add(`${c}`); }
     }
     let i = 0;
@@ -69,9 +78,9 @@ export default function Items({ folder }: { folder: string | null }) {
   const focusSelf = () => box.current?.focus({ preventScroll: true });
   const openItem = (id: string) => open(isDir(id) ? `folder:${id}` : id);
   const newFolder = () => { const id = addFolder(folder); setSel([id]); setEditing(id); };
-  const doCut = (list: string[]) => setCut(list);
+  const doCut = (list: string[]) => { const free = list.filter((id) => !locked(id)); if (free.length) setCut(free); };
   const paste = (to = folder) => {
-    const mine = cut.filter((id) => folders[id] || notes[id] || APPS[id]);
+    const mine = cut.filter((id) => !locked(id) && (folders[id] || notes[id] || APPS[id]));
     if (mine.length) { move(mine, to); setSel([]); focusSelf(); }
   };
   const removable = (id: string) => isDir(id) || !!notes[id];
@@ -122,10 +131,10 @@ export default function Items({ folder }: { folder: string | null }) {
     else if (!sel.includes(id)) next = [id];
     setSel(next);
     e.currentTarget.focus({ preventScroll: true });
-    if (e.pointerType === "touch" || e.button !== 0 || !next.includes(id)) return;
+    if (e.pointerType === "touch" || e.button !== 0 || !next.includes(id) || locked(id)) return;
     start.current = [e.clientX, e.clientY];
     e.currentTarget.setPointerCapture(e.pointerId);
-    setDrag({ ids: next, dx: 0, dy: 0 });
+    setDrag({ ids: next.filter((x) => !locked(x)), dx: 0, dy: 0 });
   };
   const dragMove = (e: PointerEvent) => {
     if (!drag) return;
@@ -189,7 +198,7 @@ export default function Items({ folder }: { folder: string | null }) {
     setMenu({
       x, y,
       quick: [
-        { label: "Cut", icon: <IconCut />, run: () => doCut(list) },
+        { label: "Cut", icon: <IconCut />, disabled: list.every(locked), run: () => doCut(list) },
         { label: "Rename", icon: <IconCursorText />, disabled: list.length > 1, run: () => setEditing(id) },
         { label: "Delete", icon: <IconTrash />, disabled: !list.some(removable), run: () => del(list) },
       ],
@@ -212,11 +221,11 @@ export default function Items({ folder }: { folder: string | null }) {
       ...(desktop ? [
         ...(mode === "admin" ? [{ label: "View", icon: <IconLayoutGrid />, sub: (["large", "medium", "small"] as const).map((v) => (
           { label: `${v[0].toUpperCase()}${v.slice(1)} icons`, checked: iconSize === v, run: () => setIconSize(v) })) }] : []),
-        { label: "Sort by", icon: <IconArrowsSort />, sub: [
+        ...(mode === "admin" ? [{ label: "Sort by", icon: <IconArrowsSort />, sub: [
           { label: "Name", run: () => sortBy("name") },
           { label: "Item type", run: () => sortBy("type") },
           { label: "Reset positions", run: () => setCells({}) },
-        ] },
+        ] }] : []),
       ] : []),
       { label: "Refresh", icon: <IconRefresh />, hint: "F5", run: refresh },
       { label: "Paste", icon: <IconClipboard />, hint: "Ctrl+V", sep: true, disabled: !cut.length, run: () => paste() },
