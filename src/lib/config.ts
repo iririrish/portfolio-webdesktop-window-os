@@ -1,7 +1,9 @@
-export type Config = { wallpaper: string };
+export type Config = { wallpaper: string; wallpaperPortrait?: string };
 export const DEFAULT: Config = { wallpaper: "/wallpapers/sky.jpg" };
-// Never trust stored JSON: keep only a wallpaper that is a local path or https URL.
+// Never trust stored JSON: keep only wallpapers that are a local path or https URL.
+const safe = (w: unknown) => (typeof w === "string" && /^(\/wallpapers\/|https:\/\/)/.test(w) ? w : undefined);
 export const cfg = (x: unknown): Config => {
-  const w = (x as Config | null)?.wallpaper;
-  return { wallpaper: typeof w === "string" && /^(\/wallpapers\/|https:\/\/)/.test(w) ? w : DEFAULT.wallpaper };
+  const c = x as Config | null;
+  const portrait = safe(c?.wallpaperPortrait);
+  return { wallpaper: safe(c?.wallpaper) ?? DEFAULT.wallpaper, ...(portrait && { wallpaperPortrait: portrait }) };
 };

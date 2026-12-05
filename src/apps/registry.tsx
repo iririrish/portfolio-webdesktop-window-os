@@ -1,10 +1,9 @@
 "use client";
 import type { ReactNode } from "react";
-import { IconFileCv, IconBrandLinkedin, IconBrandGithub, IconBrandYoutube, IconBrandFacebook, IconFolderFilled, IconWorld, IconBrush, IconCamera, IconPlayerPlay, IconShieldLock, IconNotes, IconSettings, IconBrandSpotify, IconUserHeart, IconBriefcase } from "@tabler/icons-react";
+import { IconFileCv, IconBrandLinkedin, IconBrandGithub, IconBrandYoutube, IconBrandFacebook, IconFolderFilled, IconBrush, IconCamera, IconPlayerPlay, IconShieldLock, IconNotes, IconSettings, IconUserHeart, IconBriefcase } from "@tabler/icons-react";
 import Explorer from "./explorer/Explorer";
 import Paint from "./paint/Paint";
 import Camera from "./camera/Camera";
-import Browser from "./browser/Browser";
 import Media from "./media/Media";
 import AdminConsole from "./admin/AdminConsole";
 import Resume from "./resume/Resume";
@@ -13,7 +12,6 @@ import { VIDEOS } from "@/lib/videos";
 import { LINKS } from "@/lib/links";
 import { ICONS } from "@/lib/icons";
 import Notes from "./notes/Notes";
-import { SpotifyPlayer } from "@/widgets/Spotify";
 import Settings from "./settings/Settings";
 import About from "./about/About";
 import Projects from "./projects/Projects";
@@ -36,15 +34,13 @@ const BASE: Record<string, App> = {
   github: social("GitHub", <IconBrandGithub />, LINKS.github, "#e6e6e6"),
   youtube: social("YouTube", <IconBrandYoutube />, LINKS.youtube, "#ff6b6b"),
   facebook: social("Facebook", <IconBrandFacebook />, LINKS.facebook, "#7c9cff"),
-  spotify: { color: "#7bd88f", title: "Spotify", icon: <IconBrandSpotify />, el: <SpotifyPlayer />, size: [380, 460] },
   explorer: { color: "#f5c542", title: "File Explorer", icon: <IconFolderFilled />, el: <Explorer />, size: [760, 480] },
-  browser: { color: "#4cc9f0", title: "Browser", icon: <IconWorld />, el: <Browser />, size: [860, 560] },
   paint: { color: "#f78c6b", title: "Paint", icon: <IconBrush />, el: <Paint />, size: [840, 600] },
   camera: { color: "#c9d1d9", title: "Webcam", icon: <IconCamera />, el: <Camera />, size: [520, 480] },
   media: { color: "#ff9f1c", title: "Media Player", icon: <IconPlayerPlay />, el: <Media />, size: [560, 420] },
   admin: { color: "#80ed99", title: "Admin Console", icon: <IconShieldLock />, el: <AdminConsole />, size: [520, 400], adminOnly: true },
   notes: { color: "#ffe066", title: "Notes", icon: <IconNotes />, el: <Notes /> },
-  settings: { color: "#adb5bd", title: "Settings", icon: <IconSettings />, el: <Settings /> },
+  settings: { color: "#adb5bd", title: "Settings", icon: <IconSettings />, el: <Settings />, size: [480, 580] },
   ...Object.fromEntries(VIDEOS.map((v): [string, App] => [`video-${v.id}`, {
     title: v.title,
     // eslint-disable-next-line @next/next/no-img-element
