@@ -1,5 +1,8 @@
 # Changelog
 
+## Icon size is admin only
+- Visitors always see medium icons.
+
 ## Pink widgets
 - Widgets are pink again, about 15% see-through.
 

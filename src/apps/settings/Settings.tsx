@@ -31,7 +31,7 @@ export default function Settings() {
       <h3>Appearance</h3>
       <section>
         <Row label="Theme"><Choice value={theme} options={["light", "dark"] as const} set={setTheme} /></Row>
-        <Row label="Icon size"><Choice value={iconSize} options={["small", "medium", "large"] as const} set={setIconSize} /></Row>
+        {admin && <Row label="Icon size"><Choice value={iconSize} options={["small", "medium", "large"] as const} set={setIconSize} /></Row>}
         <Row label="Brightness"><input type="range" aria-label="Brightness" min={40} max={100} value={brightness} onChange={(e) => setBrightness(+e.target.value)} /></Row>
       </section>
       <h3>Widgets</h3>
