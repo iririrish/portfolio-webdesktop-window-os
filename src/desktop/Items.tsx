@@ -10,7 +10,7 @@ import { useShell, type Cell } from "./shell";
 import Menu, { type MenuAt } from "./Menu";
 import { hold, held } from "./press";
 
-const GRID = { small: [78, 72], medium: [94, 88], large: [116, 112] } as const; // cell width, height
+const GRID = { small: [94, 88], medium: [112, 108], large: [134, 134] } as const; // cell width, height
 type Box = { x: number; y: number; w: number; h: number };
 
 // The contents of the desktop (folder = null) or of a desktop folder's window.

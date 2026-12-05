@@ -6,6 +6,7 @@ export type IconSize = "small" | "medium" | "large";
 export const WIDGETS: Record<string, string> = { clock: "Clock", calendar: "Calendar", note: "Notes", music: "Now playing" };
 
 type Prefs = {
+  places: Record<string, { x: number; y: number }>; setPlace: (key: string, x: number, y: number) => void;
   small: Record<string, boolean>; toggleSmall: (id: string) => void;
   shown: Record<string, boolean>; toggleShown: (id: string) => void;
   theme: Theme; setTheme: (t: Theme) => void;
@@ -16,6 +17,7 @@ type Prefs = {
 export const usePrefs = create<Prefs>()(
   persist(
     (set) => ({
+      places: {}, setPlace: (key, x, y) => set((s) => ({ places: { ...s.places, [key]: { x, y } } })),
       small: {}, toggleSmall: (id) => set((s) => ({ small: { ...s.small, [id]: !s.small[id] } })),
       shown: {}, toggleShown: (id) => set((s) => ({ shown: { ...s.shown, [id]: s.shown[id] === false } })),
       theme: "light", setTheme: (theme) => set({ theme }),

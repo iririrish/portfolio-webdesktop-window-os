@@ -27,7 +27,7 @@ const social = (title: string, icon: ReactNode, url: string, color: string): App
 });
 
 const BASE: Record<string, App> = {
-  about: { color: "#ff9cc4", title: "About Me", icon: <IconUserHeart />, el: <About />, size: [480, 440] },
+  about: { color: "#ff9cc4", title: "About Me", icon: <IconUserHeart />, el: <About />, size: [860, 560] },
   projects: { color: "#c9a7ff", title: "Projects", icon: <IconBriefcase />, el: <Projects />, size: [680, 500] },
   resume: { color: "#ffd166", title: "Resume", icon: <IconFileCv />, el: <Resume />, size: [720, 640] },
   linkedin: social("LinkedIn", <IconBrandLinkedin />, LINKS.linkedin, "#5aa9f5"),
@@ -38,7 +38,7 @@ const BASE: Record<string, App> = {
   paint: { color: "#f78c6b", title: "Paint", icon: <IconBrush />, el: <Paint />, size: [840, 600] },
   camera: { color: "#c9d1d9", title: "Webcam", icon: <IconCamera />, el: <Camera />, size: [620, 540] },
   media: { color: "#ff9f1c", title: "Media Player", icon: <IconPlayerPlay />, el: <Media />, size: [560, 420] },
-  admin: { color: "#80ed99", title: "Admin Console", icon: <IconShieldLock />, el: <AdminConsole />, size: [520, 400], adminOnly: true },
+  admin: { color: "#80ed99", title: "Admin Console", icon: <IconShieldLock />, el: <AdminConsole />, size: [520, 600], adminOnly: true },
   notes: { color: "#ffe066", title: "Notes", icon: <IconNotes />, el: <Notes /> },
   settings: { color: "#adb5bd", title: "Settings", icon: <IconSettings />, el: <Settings />, size: [480, 580] },
   ...Object.fromEntries(VIDEOS.map((v): [string, App] => [`video-${v.id}`, {

@@ -2,9 +2,9 @@
 import { useEffect, useState } from "react";
 import { sb } from "@/lib/supabase";
 import { useSite } from "@/lib/site";
-import { loadAll } from "@/fs/fs";
+import { loadAll, put, make, uniq, maxBytes } from "@/fs/fs";
 import { countChanges, discardChanges, publishRemote } from "@/fs/remote";
-import { cfg, DEFAULT, type Config } from "@/lib/config";
+import { cfg, DEFAULT, ABOUT_SAMPLE, type Config } from "@/lib/config";
 
 export default function AdminConsole() {
   const { config, setConfig } = useSite();
@@ -23,6 +23,25 @@ export default function AdminConsole() {
     if (error) return setMsg(`Save failed: ${error.message}`);
     setConfig(next);
     setMsg("Draft saved. Visitors won’t see it until you publish.");
+  };
+  // Stores the picture in Pictures, then points the draft About Me at it.
+  const uploadAbout = async (file?: File) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) return setMsg("Choose a picture file.");
+    if (file.size > maxBytes()) return setMsg("That picture is over 10 MB. Choose a smaller one.");
+    setMsg("Uploading…");
+    try {
+      const all = await loadAll();
+      const parent = all.find((n) => n.parent === null && n.kind === "folder" && n.name === "Pictures")?.id ?? null;
+      const node = make(parent, uniq(all, parent, file.name), "file", file);
+      await put(node);
+      const url = (await loadAll()).find((n) => n.id === node.id)?.url;
+      if (!url) throw new Error("Upload failed. Try again.");
+      await saveDraft({ about: url });
+      dispatchEvent(new Event("files-changed"));
+    } catch (e) {
+      setMsg((e as { message?: string }).message ?? "Upload failed. Try again.");
+    }
   };
   const attempt = async (f: () => Promise<void>, done: string) => {
     try {
@@ -54,6 +73,10 @@ export default function AdminConsole() {
         </select>
       </label>
       <p>Upload images in File Explorer (Pictures), reopen this window, then pick them here.</p>
+      <h3>About Me picture</h3>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="about-prev" src={config?.about ?? ABOUT_SAMPLE} alt="Current About Me" />
+      <input type="file" accept="image/*" aria-label="Upload About Me picture" onChange={(e) => { uploadAbout(e.target.files?.[0]); e.target.value = ""; }} />
       <h3>Publish</h3>
       <p>New files, renames, moves, deletes and draft settings all go live when you publish.</p>
       <p onMouseEnter={recount}>{waiting} rename, move or delete change(s) waiting. <button className="pill" onClick={recount}>Check again</button></p>

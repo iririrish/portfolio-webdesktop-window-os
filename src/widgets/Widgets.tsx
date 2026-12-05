@@ -51,14 +51,22 @@ function Card({ id, x, y, w, children }: { id: string; x: number; y: number; w: 
   const show = usePrefs((s) => s.widgets && s.shown[id] !== false);
   const small = usePrefs((s) => !!s.small[id]);
   const toggle = usePrefs((s) => s.toggleSmall);
-  const [pos, setPos] = useState({ x: Math.max(0, x), y });
+  // Where you drop a card is remembered, separately for landscape and portrait.
+  const key = `${innerHeight > innerWidth ? "portrait" : "landscape"}-${id}`;
+  const saved = usePrefs((s) => s.places[key]);
+  const setPlace = usePrefs((s) => s.setPlace);
+  const width = small ? Math.round(w * 0.7) : w;
+  const pos = {
+    x: Math.max(0, Math.min(saved?.x ?? x, innerWidth - width)),
+    y: Math.max(0, Math.min(saved?.y ?? y, innerHeight - 100)),
+  };
   return (
     <Rnd
       className={`widget w-${id}${small ? " small" : ""}`}
       style={show ? undefined : { display: "none" }}
       position={pos}
-      onDragStop={(_, d) => setPos({ x: d.x, y: d.y })}
-      size={{ width: small ? Math.round(w * 0.7) : w, height: "auto" }}
+      onDragStop={(_, d) => setPlace(key, d.x, d.y)}
+      size={{ width, height: "auto" }}
       bounds="parent"
       enableResizing={false}
       cancel="button,input,iframe"
