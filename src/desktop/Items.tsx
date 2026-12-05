@@ -18,7 +18,8 @@ export default function Items({ folder }: { folder: string | null }) {
   const { hidden, setHidden, pinned, togglePin, folders, notes, removeNote, loc, names, cells: saved, cut, addFolder, rename, removeFolder, move, setCut, setCells } = useShell();
   const open = useWM((s) => s.open);
   const mode = useSite((s) => s.mode);
-  const { theme, setTheme, iconSize, setIconSize } = usePrefs();
+  const { theme, setTheme, iconSize: chosen, setIconSize } = usePrefs();
+  const iconSize = mode === "admin" ? chosen : "medium"; // visitors always get medium
   const [W, H] = GRID[iconSize];
   const [info, setInfo] = useState("");
   const desktop = folder === null;
@@ -209,8 +210,8 @@ export default function Items({ folder }: { folder: string | null }) {
     setSel([]);
     setMenu({ x, y, items: [
       ...(desktop ? [
-        { label: "View", icon: <IconLayoutGrid />, sub: (["large", "medium", "small"] as const).map((v) => (
-          { label: `${v[0].toUpperCase()}${v.slice(1)} icons`, checked: iconSize === v, run: () => setIconSize(v) })) },
+        ...(mode === "admin" ? [{ label: "View", icon: <IconLayoutGrid />, sub: (["large", "medium", "small"] as const).map((v) => (
+          { label: `${v[0].toUpperCase()}${v.slice(1)} icons`, checked: iconSize === v, run: () => setIconSize(v) })) }] : []),
         { label: "Sort by", icon: <IconArrowsSort />, sub: [
           { label: "Name", run: () => sortBy("name") },
           { label: "Item type", run: () => sortBy("type") },
