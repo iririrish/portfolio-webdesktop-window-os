@@ -323,17 +323,10 @@ svg{flex:none}
 .size-medium .ico{width:108px;height:104px;font-size:14px}.size-medium .ico .ico-art{height:58px}.size-medium .ico .ico-art svg,.size-medium .ico .own-icon{width:54px;height:54px}.size-medium .ico .thumb{width:56px;height:56px}
 .size-large .ico{width:130px;height:130px;font-size:15px}.size-large .ico .ico-art{height:80px}.size-large .ico .ico-art svg,.size-large .ico .own-icon{width:74px;height:74px}.size-large .ico .thumb{width:76px;height:76px}
 
-/* Clear widgets */
-.widget,.widget.small{background:#ffffff1f;border:1px solid #ffffff59;box-shadow:none;backdrop-filter:blur(6px);color:#fff;text-shadow:0 1px 3px #0009}
-.widget.w-calendar{background:#e4609a33}
-.widget.w-music{background:#ffffff1f}
-.flip,.notelist-side,.notelist-side b{color:#fff}
-.flip b{background:#ffffffb3;text-shadow:none}
-.notelist input{color:var(--text);text-shadow:none;background:#ffffffcc}.notelist input::placeholder{color:#8a5570}
-[data-theme=dark] .notelist input{color:#4a1f35}
-.notelist li{border-color:#ffffff80}.notelist .hint{color:#fff}
-.notelist form button{text-shadow:none;background:var(--accent);color:#fff}
-.widget .cal-grid .now{text-shadow:none}
+/* Pink widgets, about 15% see-through */
+.widget,.widget.small{background:color-mix(in srgb,var(--base) 85%,transparent);border:1px solid var(--line);box-shadow:0 10px 36px #0b1a3333;backdrop-filter:blur(10px);color:var(--text);text-shadow:none}
+.widget.w-calendar{background:#ee86b0d9;color:#fff}
+.widget.w-music{background:#ffd8e8d9}
 
 /* About Me picture */
 .about{display:flex;flex-direction:column;height:100%;gap:8px;padding:8px}
