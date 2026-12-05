@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
-import { IconFolderFilled, IconExternalLink, IconCut, IconCursorText, IconTrash, IconClipboard, IconInfoCircle, IconLayoutGrid, IconArrowsSort, IconRefresh, IconPlus, IconDeviceDesktop, IconBrush, IconMoon } from "@tabler/icons-react";
+import { IconFolderFilled, IconExternalLink, IconCut, IconCursorText, IconTrash, IconClipboard, IconInfoCircle, IconLayoutGrid, IconArrowsSort, IconRefresh, IconPlus, IconDeviceDesktop, IconBrush, IconMoon, IconNote } from "@tabler/icons-react";
 import { APPS } from "@/apps/registry";
 import { useWM } from "@/wm/store";
 import { usePrefs } from "@/lib/prefs";
@@ -14,7 +14,7 @@ type Box = { x: number; y: number; w: number; h: number };
 
 // The contents of the desktop (folder = null) or of a desktop folder's window.
 export default function Items({ folder }: { folder: string | null }) {
-  const { folders, loc, names, cells: saved, cut, addFolder, rename, removeFolder, move, setCut, setCells } = useShell();
+  const { folders, notes, removeNote, loc, names, cells: saved, cut, addFolder, rename, removeFolder, move, setCut, setCells } = useShell();
   const open = useWM((s) => s.open);
   const mode = useSite((s) => s.mode);
   const { theme, setTheme, iconSize, setIconSize } = usePrefs();
@@ -41,8 +41,8 @@ export default function Items({ folder }: { folder: string | null }) {
   }, [W, H]);
 
   const isDir = (id: string) => !!folders[id];
-  const label = (id: string) => folders[id]?.name ?? names[id] ?? APPS[id]?.title ?? id;
-  const apps = Object.keys(APPS).filter((id) => (mode === "admin" || !APPS[id].adminOnly) && ((loc[id] && folders[loc[id]] ? loc[id] : null) === folder));
+  const label = (id: string) => folders[id]?.name ?? notes[id]?.name ?? names[id] ?? APPS[id]?.title ?? id;
+  const apps = [...Object.keys(APPS), ...Object.keys(notes)].filter((id) => (mode === "admin" || !APPS[id]?.adminOnly) && ((loc[id] && folders[loc[id]] ? loc[id] : null) === folder));
   const dirs = Object.keys(folders).filter((id) => folders[id].parent === folder);
   const ids = desktop ? [...apps, ...dirs] : [...dirs, ...apps];
 
@@ -69,20 +69,21 @@ export default function Items({ folder }: { folder: string | null }) {
   const newFolder = () => { const id = addFolder(folder); setSel([id]); setEditing(id); };
   const doCut = (list: string[]) => setCut(list);
   const paste = (to = folder) => {
-    const mine = cut.filter((id) => folders[id] || APPS[id]);
+    const mine = cut.filter((id) => folders[id] || notes[id] || APPS[id]);
     if (mine.length) { move(mine, to); setSel([]); focusSelf(); }
   };
+  const removable = (id: string) => isDir(id) || !!notes[id];
   const del = (list: string[]) => {
-    const targets = list.filter(isDir);
+    const targets = list.filter(removable);
     if (!targets.length) return;
-    const what = targets.length === 1 ? `folder "${label(targets[0])}"` : `${targets.length} folders`;
-    if (!confirm(`Delete ${what}? Anything inside moves up one level.`)) return;
-    targets.forEach(removeFolder);
+    const what = targets.length === 1 ? `"${label(targets[0])}"` : `${targets.length} items`;
+    if (!confirm(`Delete ${what}?${targets.some(isDir) ? " Anything inside a folder moves up one level." : ""}`)) return;
+    targets.forEach((id) => (isDir(id) ? removeFolder(id) : removeNote(id)));
     setSel([]);
     focusSelf();
   };
   const refresh = () => { setSel([]); setBlink(true); setTimeout(() => setBlink(false), 150); };
-  const kind = (id: string) => (isDir(id) ? "File folder" : id.startsWith("video-") ? "Video shortcut" : "App shortcut");
+  const kind = (id: string) => (isDir(id) ? "File folder" : notes[id] ? "Note" : id.startsWith("video-") ? "Video shortcut" : "App shortcut");
   const sortBy = (by: "name" | "type") => {
     const sorted = [...ids].sort((a, b) => Number(isDir(b)) - Number(isDir(a)) || (by === "type" ? kind(a).localeCompare(kind(b)) : 0) || label(a).localeCompare(label(b)));
     const next = { ...saved };
@@ -187,7 +188,7 @@ export default function Items({ folder }: { folder: string | null }) {
       quick: [
         { label: "Cut", icon: <IconCut />, run: () => doCut(list) },
         { label: "Rename", icon: <IconCursorText />, disabled: list.length > 1, run: () => setEditing(id) },
-        { label: "Delete", icon: <IconTrash />, disabled: !list.some(isDir), run: () => del(list) },
+        { label: "Delete", icon: <IconTrash />, disabled: !list.some(removable), run: () => del(list) },
       ],
       items: [
         { label: "Open", icon: <IconExternalLink />, hint: "Enter", run: () => openItem(id) },
@@ -268,8 +269,8 @@ export default function Items({ folder }: { folder: string | null }) {
             onKeyDown={(e) => { if (e.key === "Enter" && editing !== id) openItem(id); }}
             onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); itemMenu(id, e.clientX, e.clientY); }}
           >
-            <span className="ico-art" style={{ color: isDir(id) ? "#f5c542" : APPS[id].color }}>
-              {isDir(id) ? <IconFolderFilled size={40} /> : APPS[id].icon}
+            <span className="ico-art" style={{ color: isDir(id) ? "#f5c542" : notes[id] ? "#ffd1e3" : APPS[id].color }}>
+              {isDir(id) ? <IconFolderFilled size={40} /> : notes[id] ? <IconNote /> : APPS[id].icon}
             </span>
             {editing === id ? (
               <input

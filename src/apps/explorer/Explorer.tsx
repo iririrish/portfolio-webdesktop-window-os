@@ -5,7 +5,7 @@ import {
   ArrowUpload24Regular, ArrowDownload24Regular, Delete24Regular, Rename24Regular, ArrowUp24Regular, ArrowLeft24Regular, ArrowRight24Regular,
   Grid24Regular, TextBulletListLtr24Regular,
 } from "@fluentui/react-icons";
-import { IconDeviceDesktop, IconCut, IconClipboard, IconFileText, IconMusic, IconPhoto, IconMovie, IconWorld, IconFolderFilled, IconExternalLink, IconCursorText, IconDownload, IconTrash, IconLayoutGrid, IconArrowsSort, IconRefresh, IconFolderPlus, IconUpload } from "@tabler/icons-react";
+import { IconDeviceDesktop, IconNote, IconCut, IconClipboard, IconFileText, IconPhoto, IconMovie, IconWorld, IconFolderFilled, IconExternalLink, IconCursorText, IconDownload, IconTrash, IconLayoutGrid, IconArrowsSort, IconRefresh, IconFolderPlus, IconUpload } from "@tabler/icons-react";
 import Menu, { type MenuAt } from "@/desktop/Menu";
 import { useShell } from "@/desktop/shell";
 import { APPS } from "@/apps/registry";
@@ -14,7 +14,7 @@ import { useSite } from "@/lib/site";
 import { loadAll, put, remove, make, uniq, isInside, maxBytes, downloadBlob, type FsNode } from "@/fs/fs";
 
 // Special folders carry a small emblem, like Windows.
-const EMBLEM: Record<string, typeof IconWorld> = { Documents: IconFileText, Music: IconMusic, Pictures: IconPhoto, Videos: IconMovie, Desktop: IconDeviceDesktop };
+const EMBLEM: Record<string, typeof IconWorld> = { Documents: IconFileText, Pictures: IconPhoto, Videos: IconMovie, Desktop: IconDeviceDesktop };
 const folderIcon = (n: FsNode) => {
   const Mark = n.parent === null ? EMBLEM[n.name] : undefined;
   return (
@@ -26,13 +26,14 @@ const folderIcon = (n: FsNode) => {
 };
 const visit = (url: string) => window.open(url, "_blank", "noopener,noreferrer");
 const iconOf = (n: FsNode) =>
+  n.app?.startsWith("note-") ? <IconNote size={24} /> :
   n.app ? <span className="fold" style={{ color: APPS[n.app].color }}>{APPS[n.app].icon}</span> :
   n.kind === "folder" ? folderIcon(n) : n.link ? <IconWorld size={24} /> : n.mime?.startsWith("image/") ? <Image24Regular /> :
   n.mime === "application/pdf" ? <DocumentPdf24Regular /> : <Document24Regular />;
 const fmt = (b = 0) => (b < 1024 ? `${b} B` : b < 1048576 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1048576).toFixed(1)} MB`);
 
 const typeOf = (n: FsNode) =>
-  n.app ? "Shortcut" : n.kind === "folder" ? "File folder" : n.link ? "Website shortcut" : n.name.includes(".") ? `${n.name.split(".").pop()!.toUpperCase()} file` : "File";
+  n.app?.startsWith("note-") ? "Note" : n.app ? "Shortcut" : n.kind === "folder" ? "File folder" : n.link ? "Website shortcut" : n.name.includes(".") ? `${n.name.split(".").pop()!.toUpperCase()} file` : "File";
 
 function Preview({ n }: { n: FsNode }) {
   const media = n.mime?.split("/")[0];
@@ -74,8 +75,10 @@ export default function Explorer({ start }: { start?: string } = {}) {
       if (app.adminOnly && mode !== "admin") continue;
       desk.push({ id, app: id, shell: true, parent: dir(shell.loc[id] ?? null), name: shell.names[id] ?? app.title, kind: "file", created: 0 });
     }
+    for (const [id, note] of Object.entries(shell.notes))
+      desk.push({ id, app: id, shell: true, parent: dir(shell.loc[id] ?? null), name: note.name, kind: "file", created: 0 });
     return [...desk, ...kept];
-  }, [files, shell.folders, shell.loc, shell.names, mode]);
+  }, [files, shell.notes, shell.folders, shell.loc, shell.names, mode]);
   const [hist, setHist] = useState<{ stack: (string | null)[]; at: number }>({ stack: [null], at: 0 });
   const cwd = hist.stack[hist.at];
   const [sel, setSel] = useState<string | null>(null);
@@ -161,8 +164,8 @@ export default function Explorer({ start }: { start?: string } = {}) {
     run(() => put({ ...n, name: uniq(all, n.parent, t, n.id) }));
   };
   const del = (n = s) => {
-    if (!n || n.ro || n.app || !confirm(`Delete "${n.name}"?`)) return;
-    if (n.shell) { shell.removeFolder(n.id); setSel(null); return; }
+    if (!n || n.ro || (n.app && !shell.notes[n.id]) || !confirm(`Delete "${n.name}"?`)) return;
+    if (n.shell) { (n.app ? shell.removeNote : shell.removeFolder)(n.id); setSel(null); return; }
     run(async () => { await remove(all, n.id); setSel(null); });
   };
   const download = async (n: FsNode) => {
@@ -196,7 +199,7 @@ export default function Explorer({ start }: { start?: string } = {}) {
       { label: "Cut", icon: <IconCut />, disabled: !canCut(n), run: () => cutItem(n) },
       { label: "Rename", icon: <IconCursorText />, disabled: n.ro, run: () => setEditing(n.id) },
       { label: "Download", icon: <IconDownload />, disabled: !n.blob && !n.url, run: () => download(n) },
-      { label: "Delete", icon: <IconTrash />, disabled: n.ro || !!n.app, run: () => del(n) },
+      { label: "Delete", icon: <IconTrash />, disabled: n.ro || (!!n.app && !shell.notes[n.id]), run: () => del(n) },
     ] });
   };
   const folderMenu = (x: number, y: number) => {

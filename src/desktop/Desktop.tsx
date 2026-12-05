@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import dynamic from "next/dynamic";
 import { Wifi124Regular, Speaker224Regular, Battery1024Regular, Search24Regular } from "@fluentui/react-icons";
 import { useWM } from "@/wm/store";
@@ -15,6 +15,12 @@ import { useApp } from "./useApp";
 
 const Widgets = dynamic(() => import("@/widgets/Widgets"), { ssr: false });
 const Items = dynamic(() => import("./Items"), { ssr: false }); // reads the saved arrangement from the browser
+
+// Both pictures are handed to CSS, which picks one by screen orientation.
+const wall = (c: Config) => ({
+  "--wall": `url("${encodeURI(c.wallpaper)}")`,
+  "--wall-portrait": `url("${encodeURI(c.wallpaperPortrait ?? c.wallpaper)}")`,
+}) as CSSProperties;
 
 function Clock() {
   const [now, setNow] = useState<Date | null>(null);
@@ -78,7 +84,7 @@ export default function Desktop({ mode, config }: { mode: "public" | "admin"; co
   return (
     <div
       className="desk"
-      style={{ backgroundImage: `url("${encodeURI((live ?? config).wallpaper)}")` }}
+      style={wall(live ?? config)}
       onContextMenu={(e) => { if (!(e.target as HTMLElement).closest("input,textarea,.win")) e.preventDefault(); }}
     >
       <Items folder={null} />

@@ -3,7 +3,7 @@ import { persist } from "zustand/middleware";
 
 type Theme = "light" | "dark";
 export type IconSize = "small" | "medium" | "large";
-export const WIDGETS: Record<string, string> = { clock: "Clock", calendar: "Calendar", note: "Sticky note", music: "Now playing" };
+export const WIDGETS: Record<string, string> = { clock: "Clock", calendar: "Calendar", note: "Notes", music: "Now playing" };
 
 type Prefs = {
   shown: Record<string, boolean>; toggleShown: (id: string) => void;

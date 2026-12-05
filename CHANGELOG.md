@@ -1,5 +1,12 @@
 # Changelog
 
+## Pink widgets and desktop notes
+- Removed the Browser app, Spotify app and Music folder (the music widget stays).
+- Notes can be saved to the desktop, from the Notes app or the Notes widget.
+- Separate wallpaper for portrait screens (set in Admin Console).
+- New clock, calendar, notes and music widgets; new Settings layout.
+- Video icons are the same size as the other icons.
+
 All notable changes to this project. Dates are 2026-12-01 (the scaffold was written in one session).
 
 ## [Unreleased]

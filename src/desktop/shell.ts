@@ -5,7 +5,12 @@ import { persist } from "zustand/middleware";
 // "Items" are app ids or folder ids. A folder id of null means the desktop itself.
 export type Cell = [number, number];
 type Folder = { name: string; parent: string | null };
+export type Note = { name: string; text: string };
 type Shell = {
+  notes: Record<string, Note>; // saved notes, shown as desktop icons
+  addNote: (text: string) => string;
+  editNote: (id: string, text: string) => void;
+  removeNote: (id: string) => void;
   folders: Record<string, Folder>;
   loc: Record<string, string>; // app id -> folder id
   names: Record<string, string>; // renamed shortcuts
@@ -29,7 +34,23 @@ const inside = (folders: Record<string, Folder>, id: string, folder: string | nu
 export const useShell = create<Shell>()(
   persist(
     (set, get) => ({
-      folders: {}, loc: {}, names: {}, cells: {}, cut: [],
+      folders: {}, loc: {}, names: {}, cells: {}, cut: [], notes: {},
+      addNote: (text) => {
+        const id = `note-${crypto.randomUUID()}`;
+        const base = text.trim().split("\n")[0].slice(0, 30) || "Note";
+        const taken = new Set(Object.values(get().notes).map((n) => n.name));
+        let name = base;
+        for (let i = 2; taken.has(name); i++) name = `${base} (${i})`;
+        set((s) => ({ notes: { ...s.notes, [id]: { name, text } } }));
+        return id;
+      },
+      editNote: (id, text) => set((s) => (s.notes[id] ? { notes: { ...s.notes, [id]: { ...s.notes[id], text } } } : s)),
+      removeNote: (id) =>
+        set((s) => {
+          const notes = { ...s.notes }, loc = { ...s.loc }, cells = { ...s.cells };
+          delete notes[id]; delete loc[id]; delete cells[id];
+          return { notes, loc, cells, cut: s.cut.filter((c) => c !== id) };
+        }),
       addFolder: (parent) => {
         const id = `dir-${crypto.randomUUID()}`;
         const taken = new Set(Object.values(get().folders).filter((f) => f.parent === parent).map((f) => f.name));
@@ -39,7 +60,10 @@ export const useShell = create<Shell>()(
         return id;
       },
       rename: (id, name) =>
-        set((s) => (s.folders[id] ? { folders: { ...s.folders, [id]: { ...s.folders[id], name } } } : { names: { ...s.names, [id]: name } })),
+        set((s) =>
+          s.folders[id] ? { folders: { ...s.folders, [id]: { ...s.folders[id], name } } }
+          : s.notes[id] ? { notes: { ...s.notes, [id]: { ...s.notes[id], name } } }
+          : { names: { ...s.names, [id]: name } }),
       // Deleting a folder moves what's inside up one level, so nothing is lost.
       removeFolder: (id) =>
         set((s) => {
@@ -71,6 +95,6 @@ export const useShell = create<Shell>()(
       setCells: (cells) => set({ cells }),
       reset: () => set({ folders: {}, loc: {}, names: {}, cells: {}, cut: [] }),
     }),
-    { name: "shell-v1", partialize: ({ folders, loc, names, cells }) => ({ folders, loc, names, cells }) }
+    { name: "shell-v1", partialize: ({ folders, loc, names, cells, notes }) => ({ folders, loc, names, cells, notes }) }
   )
 );
