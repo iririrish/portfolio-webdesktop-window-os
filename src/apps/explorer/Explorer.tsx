@@ -6,6 +6,7 @@ import {
   Grid24Regular, TextBulletListLtr24Regular,
 } from "@fluentui/react-icons";
 import { IconDeviceDesktop, IconNote, IconCut, IconClipboard, IconFileText, IconPhoto, IconMovie, IconWorld, IconFolderFilled, IconExternalLink, IconCursorText, IconDownload, IconTrash, IconLayoutGrid, IconArrowsSort, IconRefresh, IconFolderPlus, IconUpload } from "@tabler/icons-react";
+import Caption from "./Caption";
 import Menu, { type MenuAt } from "@/desktop/Menu";
 import { useShell, isHidden } from "@/desktop/shell";
 import { APPS } from "@/apps/registry";
@@ -340,7 +341,12 @@ export default function Explorer({ start }: { start?: string } = {}) {
           {!items.length && <p className="empty">{q ? "No matches" : "This folder is empty"}</p>}
         </div>
 
-        {s?.kind === "file" && !s.app && <div className="ex-prev"><Preview key={s.id} n={s} /></div>}
+        {s?.kind === "file" && !s.app && <div className="ex-prev">
+          <div className="ex-prev-file"><Preview key={s.id} n={s} /></div>
+          {(s.mime?.startsWith("image/") || s.mime === "application/pdf") && (
+            <Caption key={s.id} id={s.id} own={mode !== "admin" && !s.ro ? { text: s.desc ?? "", save: (desc) => put({ ...s, desc }).then(() => dispatchEvent(new Event("files-changed"))) } : undefined} />
+          )}
+        </div>}
       </div>
       {menu && <Menu at={menu} close={() => setMenu(null)} />}
       <div className="ex-st">{items.length} items{msg && ` · ${msg}`}</div>

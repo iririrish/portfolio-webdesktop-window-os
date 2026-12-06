@@ -1,6 +1,6 @@
 import { cleanLayout, type Layout } from "./layout";
 
-export type Config = { layout?: Layout; wallpaper: string; wallpaperPortrait?: string; about?: string };
+export type Config = { layout?: Layout; wallpaper: string; wallpaperPortrait?: string; about?: string; captions?: Record<string, string> };
 export const ABOUT_SAMPLE = "/about/sample.png";
 export const DEFAULT: Config = { wallpaper: "/wallpapers/sky.jpg" };
 // Never trust stored JSON: keep only wallpapers that are a local path or https URL.
@@ -10,5 +10,6 @@ export const cfg = (x: unknown): Config => {
   const portrait = safe(c?.wallpaperPortrait);
   const about = typeof c?.about === "string" && c.about.startsWith("https://") ? c.about : undefined;
   const layout = cleanLayout(c?.layout);
-  return { ...(layout && { layout }), wallpaper: safe(c?.wallpaper) ?? DEFAULT.wallpaper, ...(portrait && { wallpaperPortrait: portrait }), ...(about && { about }) };
+  const captions = Object.fromEntries(Object.entries(c?.captions ?? {}).filter(([, v]) => typeof v === "string"));
+  return { ...(Object.keys(captions).length && { captions }), ...(layout && { layout }), wallpaper: safe(c?.wallpaper) ?? DEFAULT.wallpaper, ...(portrait && { wallpaperPortrait: portrait }), ...(about && { about }) };
 };

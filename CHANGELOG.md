@@ -1,5 +1,8 @@
 # Changelog
 
+## Descriptions in the side preview
+- Pictures and PDFs show a description under the File Explorer preview.
+
 ## Sync for two admins
 - A Sync button in /admin combines both people's desktop changes; Publish shows them to visitors.
 
