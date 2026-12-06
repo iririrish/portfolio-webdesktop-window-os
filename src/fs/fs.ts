@@ -9,6 +9,7 @@ export type FsNode = {
   mime?: string; size?: number; blob?: Blob; ro?: boolean; created: number;
   url?: string; path?: string; draft?: boolean; // set for Supabase-backed nodes
   link?: string; // a .url website shortcut
+  desc?: string; // a visitor's description of their own file
   changed?: boolean; // admin: rename or move waiting for Publish
   app?: string; // a desktop shortcut shown in File Explorer
   shell?: boolean; // a desktop folder or shortcut

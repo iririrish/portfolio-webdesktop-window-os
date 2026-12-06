@@ -350,3 +350,12 @@ svg{flex:none}
 
 .sync-btn{display:flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:14px;background:var(--accent);color:var(--win);font-size:12px}.sync-btn:disabled{opacity:.6}
 .tray .sync-btn svg{display:block;width:16px;height:16px}
+
+/* Side preview with a description underneath */
+.ex-prev{display:flex;flex-direction:column;gap:8px}
+.ex-prev-file{flex:1;min-height:0;overflow:auto}
+.caption{flex:none;max-height:45%;overflow:auto;margin:0;padding-top:8px;border-top:1px solid var(--line);white-space:pre-wrap;user-select:text}
+.caption textarea{display:block;width:100%;height:56px;resize:none;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--win);color:inherit;font:inherit;user-select:text}
+.caption div{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;margin-top:6px;white-space:normal}
+.caption .pill:disabled{opacity:.45}
+@media(max-width:767px){.ex-prev{display:none}}
